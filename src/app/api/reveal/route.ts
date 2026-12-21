@@ -1,21 +1,13 @@
 import { NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/auth';
-import { Assignment, getOrCreateSettings, User } from '@/lib/models';
+import {
+  findAssignedFriendForGiver,
+  getOrCreateSettings,
+  markUserFriendRevealed,
+  type UserRecord
+} from '@/lib/models';
 
-function serializeFriend(friend: {
-  name: string;
-  email: string;
-  deliveryAddress: string;
-  wishlist: string;
-  photoUrl: string;
-  department: string;
-  city: string;
-  state: string;
-  phone: string;
-  hobbies: string;
-  favoriteColorsOrSizes: string;
-  bio: string;
-}) {
+function serializeFriend(friend: UserRecord) {
   return {
     name: friend.name,
     email: friend.email,
@@ -35,7 +27,10 @@ function serializeFriend(friend: {
 export async function GET() {
   const user = await getSessionUser();
   if (!user) {
-    return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+    return NextResponse.json(
+      { error: 'Authentication required.' },
+      { status: 401 }
+    );
   }
 
   const settings = await getOrCreateSettings();
@@ -46,17 +41,12 @@ export async function GET() {
     });
   }
 
-  const assignment = await Assignment.findOne({ giverId: user._id }).lean();
-  if (!assignment) {
+  const friend = await findAssignedFriendForGiver(user.id);
+  if (!friend) {
     return NextResponse.json({
       revealed: false,
       drawGenerated: settings.drawGenerated
     });
-  }
-
-  const friend = await User.findById(assignment.receiverId).lean();
-  if (!friend) {
-    return NextResponse.json({ error: 'Friend record not found.' }, { status: 404 });
   }
 
   return NextResponse.json({
@@ -69,7 +59,10 @@ export async function GET() {
 export async function POST() {
   const user = await getSessionUser();
   if (!user) {
-    return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+    return NextResponse.json(
+      { error: 'Authentication required.' },
+      { status: 401 }
+    );
   }
 
   const settings = await getOrCreateSettings();
@@ -83,8 +76,8 @@ export async function POST() {
     );
   }
 
-  const assignment = await Assignment.findOne({ giverId: user._id }).lean();
-  if (!assignment) {
+  const friend = await findAssignedFriendForGiver(user.id);
+  if (!friend) {
     return NextResponse.json(
       {
         error:
@@ -94,15 +87,8 @@ export async function POST() {
     );
   }
 
-  const friend = await User.findById(assignment.receiverId).lean();
-  if (!friend) {
-    return NextResponse.json({ error: 'Assigned friend not found.' }, { status: 404 });
-  }
-
   if (!user.hasRevealedFriend) {
-    user.hasRevealedFriend = true;
-    user.revealedAt = new Date();
-    await user.save();
+    await markUserFriendRevealed(user.id);
   }
 
   return NextResponse.json({

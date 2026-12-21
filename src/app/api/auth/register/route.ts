@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
-import { connectDB } from '@/lib/db';
-import { getOrCreateSettings, User } from '@/lib/models';
+import {
+  createUser,
+  findUserByEmail,
+  getOrCreateSettings,
+  serializeUserPublic
+} from '@/lib/models';
 import {
   createSessionToken,
   hashPassword,
@@ -10,7 +14,6 @@ import { minimalRegisterSchema, sanitizeInput } from '@/lib/validation';
 
 export async function POST(req: Request) {
   try {
-    await connectDB();
     const raw = await req.json();
     const parsed = minimalRegisterSchema.safeParse(sanitizeInput(raw));
 
@@ -29,7 +32,11 @@ export async function POST(req: Request) {
       );
     }
 
-    const settings = await getOrCreateSettings();
+    const [settings, exists] = await Promise.all([
+      getOrCreateSettings(),
+      findUserByEmail(email)
+    ]);
+
     if (!settings.registrationOpen) {
       return NextResponse.json(
         { error: 'Registration is currently closed by the organizer.' },
@@ -37,7 +44,6 @@ export async function POST(req: Request) {
       );
     }
 
-    const exists = await User.findOne({ email }).lean();
     if (exists) {
       return NextResponse.json(
         {
@@ -49,7 +55,7 @@ export async function POST(req: Request) {
     }
 
     const passwordHash = await hashPassword(password);
-    const user = await User.create({
+    const user = await createUser({
       name,
       email,
       passwordHash,
@@ -60,7 +66,7 @@ export async function POST(req: Request) {
     });
 
     const token = await createSessionToken({
-      userId: user._id.toString(),
+      userId: user.id,
       email: user.email,
       role: 'participant'
     });
@@ -69,34 +75,19 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         success: true,
-        user: {
-          id: user._id.toString(),
-          name: user.name,
-          email: user.email,
-          deliveryAddress: user.deliveryAddress,
-          wishlist: user.wishlist,
-          photoUrl: user.photoUrl,
-          department: user.department,
-          city: user.city,
-          state: user.state,
-          phone: user.phone,
-          hobbies: user.hobbies,
-          favoriteColorsOrSizes: user.favoriteColorsOrSizes,
-          bio: user.bio,
-          role: user.role,
-          hasRevealedFriend: user.hasRevealedFriend
-        }
+        user: serializeUserPublic(user)
       },
       { status: 201 }
     );
   } catch (err: unknown) {
-    const code = (err as { code?: number })?.code;
-    if (code === 11000) {
+    const code = (err as { code?: string | number })?.code;
+    if (code === '23505' || code === 11000) {
       return NextResponse.json(
         { error: 'This Email ID is already registered. Please log in.' },
         { status: 409 }
       );
     }
+    console.error('[api/auth/register] Failed:', err);
     return NextResponse.json(
       { error: 'Unable to complete registration right now.' },
       { status: 500 }

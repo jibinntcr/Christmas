@@ -2,10 +2,12 @@ import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { getSessionUser, hashPassword } from '@/lib/auth';
 import {
-  Assignment,
-  EventSettings,
+  createUser,
+  findUserByEmail,
   getOrCreateSettings,
-  User
+  listParticipantUsers,
+  lockAndSaveAssignments,
+  updateEventSettings
 } from '@/lib/models';
 import { eventSettingsSchema, sanitizeInput } from '@/lib/validation';
 
@@ -43,8 +45,10 @@ const SAMPLE_COLLEAGUES = [
     city: 'Hyderabad',
     state: 'Telangana',
     department: 'Data Science',
-    deliveryAddress: 'Flat 305, Jubilee Hills Rd 12, Hyderabad, Telangana 500033',
-    wishlist: 'Artisanal green teas, scented candles, authors: Murakami or Sudha Murty'
+    deliveryAddress:
+      'Flat 305, Jubilee Hills Rd 12, Hyderabad, Telangana 500033',
+    wishlist:
+      'Artisanal green teas, scented candles, authors: Murakami or Sudha Murty'
   },
   {
     name: 'Dr. Meera Patil',
@@ -77,7 +81,7 @@ export async function GET() {
 
   const [settings, users] = await Promise.all([
     getOrCreateSettings(),
-    User.find({ email: { $ne: 'admin' } }).sort({ createdAt: -1 }).lean()
+    listParticipantUsers()
   ]);
 
   const revealedCount = users.filter((u) => u.hasRevealedFriend).length;
@@ -100,7 +104,7 @@ export async function GET() {
       drawGeneratedAt: settings.drawGeneratedAt
     },
     roster: users.map((u) => ({
-      id: u._id.toString(),
+      id: u.id,
       name: u.name,
       email: u.email,
       city: u.city,
@@ -136,11 +140,7 @@ export async function POST(req: Request) {
       );
     }
 
-    settings.welcomeTitle = parsed.data.welcomeTitle;
-    settings.welcomeMessage = parsed.data.welcomeMessage;
-    settings.budgetNote = parsed.data.budgetNote;
-    settings.registrationOpen = parsed.data.registrationOpen;
-    await settings.save();
+    await updateEventSettings(parsed.data);
 
     return NextResponse.json({
       success: true,
@@ -158,9 +158,9 @@ export async function POST(req: Request) {
     let added = 0;
     const sampleHash = await hashPassword('Welcome@2026');
     for (const s of SAMPLE_COLLEAGUES) {
-      const exists = await User.findOne({ email: s.email }).lean();
+      const exists = await findUserByEmail(s.email);
       if (!exists) {
-        await User.create({
+        await createUser({
           ...s,
           passwordHash: sampleHash,
           role: 'participant'
@@ -180,14 +180,20 @@ export async function POST(req: Request) {
   if (action === 'import_roster') {
     if (settings.drawGenerated) {
       return NextResponse.json(
-        { error: 'Cannot import participants after the Secret Santa draw is locked.' },
+        {
+          error:
+            'Cannot import participants after the Secret Santa draw is locked.'
+        },
         { status: 409 }
       );
     }
     const csvText = typeof raw.csvText === 'string' ? raw.csvText.trim() : '';
     if (!csvText) {
       return NextResponse.json(
-        { error: 'Please paste or upload CSV rows (Name, Email, City, State, Delivery Address, Wishlist).' },
+        {
+          error:
+            'Please paste or upload CSV rows (Name, Email, City, State, Delivery Address, Wishlist).'
+        },
         { status: 400 }
       );
     }
@@ -199,7 +205,10 @@ export async function POST(req: Request) {
 
     if (lines.length < 2) {
       return NextResponse.json(
-        { error: 'Include a header row followed by at least one participant row.' },
+        {
+          error:
+            'Include a header row followed by at least one participant row.'
+        },
         { status: 400 }
       );
     }
@@ -231,7 +240,9 @@ export async function POST(req: Request) {
     const idxState = headers.findIndex((h) => h.includes('state'));
     const idxDept = headers.findIndex((h) => h.includes('dep'));
     const idxAddr = headers.findIndex((h) => h.includes('addr'));
-    const idxWish = headers.findIndex((h) => h.includes('wish') || h.includes('pref'));
+    const idxWish = headers.findIndex(
+      (h) => h.includes('wish') || h.includes('pref')
+    );
 
     if (idxName === -1 || idxEmail === -1) {
       return NextResponse.json(
@@ -248,11 +259,15 @@ export async function POST(req: Request) {
       const cols = splitLine(lines[r]);
       const name = (cols[idxName] || '').trim();
       const email = (cols[idxEmail] || '').trim().toLowerCase();
-      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email === 'admin') {
+      if (
+        !name ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+        email === 'admin'
+      ) {
         skipped++;
         continue;
       }
-      const exists = await User.findOne({ email }).lean();
+      const exists = await findUserByEmail(email);
       if (exists) {
         skipped++;
         continue;
@@ -266,7 +281,7 @@ export async function POST(req: Request) {
         'Address to be updated in My Profile';
       const wishlist = idxWish >= 0 ? cols[idxWish] || '' : '';
 
-      await User.create({
+      await createUser({
         name,
         email,
         passwordHash: defaultImportHash,
@@ -294,9 +309,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const users = await User.find({ email: { $ne: 'admin' } })
-      .select('_id')
-      .lean();
+    const users = await listParticipantUsers();
     if (users.length < 2) {
       return NextResponse.json(
         {
@@ -307,13 +320,14 @@ export async function POST(req: Request) {
       );
     }
 
-    // Atomic flag check to prevent concurrent double-draws
-    const locked = await EventSettings.findOneAndUpdate(
-      { key: 'current', drawGenerated: false },
-      { $set: { drawGenerated: true, drawGeneratedAt: new Date() } },
-      { returnDocument: 'after' }
-    );
+    // Single Hamiltonian cycle guarantees 1-to-1 bijection with 0 self-matches and 0 duplicates
+    const shuffled = cryptoShuffle(users);
+    const pairs = shuffled.map((u, idx) => ({
+      giverId: u.id,
+      receiverId: shuffled[(idx + 1) % shuffled.length].id
+    }));
 
+    const locked = await lockAndSaveAssignments(pairs);
     if (!locked) {
       return NextResponse.json(
         { error: 'Draw was already generated.' },
@@ -321,21 +335,14 @@ export async function POST(req: Request) {
       );
     }
 
-    // Single Hamiltonian cycle guarantees 1-to-1 bijection with 0 self-matches and 0 duplicates
-    const shuffled = cryptoShuffle(users);
-    const docs = shuffled.map((u, idx) => ({
-      giverId: u._id,
-      receiverId: shuffled[(idx + 1) % shuffled.length]._id
-    }));
-
-    await Assignment.deleteMany({});
-    await Assignment.insertMany(docs, { ordered: true });
-
     return NextResponse.json({
       success: true,
-      message: `Secret Santa draw generated and locked for ${docs.length} faculty members!`
+      message: `Secret Santa draw generated and locked for ${pairs.length} faculty members!`
     });
   }
 
-  return NextResponse.json({ error: 'Unknown organizer action.' }, { status: 400 });
+  return NextResponse.json(
+    { error: 'Unknown organizer action.' },
+    { status: 400 }
+  );
 }

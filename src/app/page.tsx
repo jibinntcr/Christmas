@@ -1,6 +1,6 @@
 import React from 'react';
 import { getSessionUser } from '@/lib/auth';
-import { getOrCreateSettings } from '@/lib/models';
+import { getOrCreateSettings, serializeUserPublic } from '@/lib/models';
 import {
   ChristmasConnectApp,
   type EventSettingsData
@@ -30,27 +30,7 @@ export default async function HomePage() {
 
     return (
       <ChristmasConnectApp
-        initialUser={
-          user
-            ? {
-                id: user._id.toString(),
-                name: user.name,
-                email: user.email,
-                deliveryAddress: user.deliveryAddress,
-                wishlist: user.wishlist,
-                photoUrl: user.photoUrl,
-                department: user.department,
-                city: user.city,
-                state: user.state,
-                phone: user.phone,
-                hobbies: user.hobbies,
-                favoriteColorsOrSizes: user.favoriteColorsOrSizes,
-                bio: user.bio,
-                role: user.role,
-                hasRevealedFriend: user.hasRevealedFriend
-              }
-            : null
-        }
+        initialUser={user ? serializeUserPublic(user) : null}
         initialSettings={{
           welcomeTitle: settings.welcomeTitle,
           welcomeMessage: settings.welcomeMessage,

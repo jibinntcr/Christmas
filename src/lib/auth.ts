@@ -1,8 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
-import { connectDB } from './db';
-import { User, type IUser } from './models';
+import { findUserById, type UserRecord } from './models';
 
 export const SESSION_COOKIE_NAME = 'christmas_connect_session';
 
@@ -13,13 +12,15 @@ function getJwtSecret(): Uint8Array {
       ? 'dev-secret-christmas-connect-celebration-2026'
       : '');
   if (!secret) {
-    throw new Error('AUTH_SECRET environment variable is required in production.');
+    throw new Error(
+      'AUTH_SECRET environment variable is required in production.'
+    );
   }
   return new TextEncoder().encode(secret);
 }
 
 export async function hashPassword(plain: string): Promise<string> {
-  return bcrypt.hash(plain, 11);
+  return bcrypt.hash(plain, 10);
 }
 
 export async function verifyPassword(
@@ -67,7 +68,7 @@ export async function clearSessionCookie(): Promise<void> {
   cookieStore.delete(SESSION_COOKIE_NAME);
 }
 
-export async function getSessionUser(): Promise<IUser | null> {
+export async function getSessionUser(): Promise<UserRecord | null> {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
@@ -77,9 +78,7 @@ export async function getSessionUser(): Promise<IUser | null> {
     const userId = typeof payload.userId === 'string' ? payload.userId : null;
     if (!userId) return null;
 
-    await connectDB();
-    const user = await User.findById(userId);
-    return user || null;
+    return await findUserById(userId);
   } catch {
     return null;
   }

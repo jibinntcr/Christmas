@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/auth';
-import { getOrCreateSettings } from '@/lib/models';
+import {
+  getOrCreateSettings,
+  serializeUserPublic,
+  updateUserProfile
+} from '@/lib/models';
 import { profileUpdateSchema, sanitizeInput } from '@/lib/validation';
 
 export async function GET() {
@@ -18,25 +22,7 @@ export async function GET() {
       drawGenerated: settings.drawGenerated,
       drawGeneratedAt: settings.drawGeneratedAt
     },
-    user: user
-      ? {
-          id: user._id.toString(),
-          name: user.name,
-          email: user.email,
-          deliveryAddress: user.deliveryAddress,
-          wishlist: user.wishlist,
-          photoUrl: user.photoUrl,
-          department: user.department,
-          city: user.city,
-          state: user.state,
-          phone: user.phone,
-          hobbies: user.hobbies,
-          favoriteColorsOrSizes: user.favoriteColorsOrSizes,
-          bio: user.bio,
-          role: user.role,
-          hasRevealedFriend: user.hasRevealedFriend
-        }
-      : null
+    user: user ? serializeUserPublic(user) : null
   });
 }
 
@@ -56,42 +42,18 @@ export async function PATCH(req: Request) {
       );
     }
 
-    const d = parsed.data;
-    user.name = d.name;
-    user.deliveryAddress = d.deliveryAddress;
-    user.wishlist = d.wishlist;
-    user.photoUrl = d.photoUrl;
-    user.department = d.department;
-    user.city = d.city;
-    user.state = d.state;
-    user.phone = d.phone;
-    user.hobbies = d.hobbies;
-    user.favoriteColorsOrSizes = d.favoriteColorsOrSizes;
-    user.bio = d.bio;
-    await user.save();
+    const updated = await updateUserProfile(user.id, parsed.data);
+    if (!updated) {
+      return NextResponse.json({ error: 'User not found.' }, { status: 404 });
+    }
 
     return NextResponse.json({
       success: true,
       message: 'Your profile has been updated!',
-      user: {
-        id: user._id.toString(),
-        name: user.name,
-        email: user.email,
-        deliveryAddress: user.deliveryAddress,
-        wishlist: user.wishlist,
-        photoUrl: user.photoUrl,
-        department: user.department,
-        city: user.city,
-        state: user.state,
-        phone: user.phone,
-        hobbies: user.hobbies,
-        favoriteColorsOrSizes: user.favoriteColorsOrSizes,
-        bio: user.bio,
-        role: user.role,
-        hasRevealedFriend: user.hasRevealedFriend
-      }
+      user: serializeUserPublic(updated)
     });
-  } catch {
+  } catch (err) {
+    console.error('[api/me] PATCH failed:', err);
     return NextResponse.json(
       { error: 'Could not save profile changes.' },
       { status: 500 }
