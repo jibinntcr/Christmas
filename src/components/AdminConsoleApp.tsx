@@ -17,6 +17,7 @@ interface RosterMember {
   id: string;
   name: string;
   email: string;
+  phone: string;
   city: string;
   state: string;
   department: string;
@@ -407,12 +408,13 @@ export function AdminConsoleApp({
       return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
     };
     const csv =
-      'Name,Email ID,City,State,Department,Photo Uploaded,Wishlist Added,Reveal Status,Joined Date\n' +
+      'Name,Email ID,Phone Number,City,State,Department,Photo Uploaded,Wishlist Added,Reveal Status,Joined Date\n' +
       adminData.roster
         .map((p) =>
           [
             p.name,
             p.email,
+            p.phone || '-',
             p.city || '-',
             p.state || '-',
             p.department || '-',
@@ -1272,7 +1274,20 @@ export function AdminConsoleApp({
                                 </div>
                               </div>
                             </td>
-                            <td className="adm-exec-mono">{p.email}</td>
+                            <td className="adm-exec-mono">
+                              <div>{p.email}</div>
+                              {p.phone ? (
+                                <div
+                                  style={{
+                                    fontSize: 12,
+                                    color: '#52635b',
+                                    marginTop: 2
+                                  }}
+                                >
+                                  {p.phone}
+                                </div>
+                              ) : null}
+                            </td>
                             <td>
                               {[p.city, p.state].filter(Boolean).join(', ') ||
                                 '—'}

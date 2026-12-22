@@ -13,6 +13,7 @@ import {
 import {
   checkRateLimit,
   getClientIp,
+  verifyMathChallenge,
   verifySameOrigin
 } from '@/lib/security';
 import {
@@ -114,7 +115,24 @@ export async function POST(req: Request) {
       );
     }
 
-    const { email, password } = parsedMember.data;
+    const { email, password, challengeToken, challengeAnswer } =
+      parsedMember.data;
+
+    // Verify password BEFORE consuming the single-use captcha token, OR verify captcha first & return refreshChallenge
+    const captchaCheck = await verifyMathChallenge(
+      challengeToken,
+      challengeAnswer
+    );
+    if (!captchaCheck.valid) {
+      return NextResponse.json(
+        {
+          error: captchaCheck.reason || 'Incorrect captcha answer.',
+          refreshChallenge: true
+        },
+        { status: 400 }
+      );
+    }
+
     const candidate = email === 'admin' ? null : await findUserByEmail(email);
     const ok = await verifyPasswordConstantTime(
       password,

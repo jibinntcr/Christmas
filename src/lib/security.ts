@@ -164,7 +164,7 @@ export async function verifyMathChallenge(
   if (!challengeToken) {
     return {
       valid: false,
-      reason: 'Please complete the human verification sum.'
+      reason: 'Please complete the captcha check.'
     };
   }
 
@@ -172,7 +172,7 @@ export async function verifyMathChallenge(
   if (!Number.isFinite(parsedAnswer) || String(userAnswerRaw).trim() === '') {
     return {
       valid: false,
-      reason: 'Please enter the number answer for the human verification.'
+      reason: 'Please enter the captcha answer.'
     };
   }
 
@@ -185,14 +185,14 @@ export async function verifyMathChallenge(
     ) {
       return {
         valid: false,
-        reason: 'Invalid verification token. Please try a fresh question.'
+        reason: 'Invalid captcha token. Please try the refreshed captcha.'
       };
     }
 
     if (parsedAnswer !== payload.sum) {
       return {
         valid: false,
-        reason: 'Incorrect sum in Human Verification. Please check the numbers and try again.'
+        reason: 'Incorrect captcha answer. Please try again.'
       };
     }
 
@@ -211,7 +211,7 @@ export async function verifyMathChallenge(
     if (claimed.length === 0) {
       return {
         valid: false,
-        reason: 'This verification question was already used. Please solve the new numbers.'
+        reason: 'Captcha expired. Please solve the new captcha.'
       };
     }
 
@@ -219,7 +219,7 @@ export async function verifyMathChallenge(
   } catch {
     return {
       valid: false,
-      reason: 'Verification question expired. Please solve the refreshed numbers.'
+      reason: 'Captcha expired. Please solve the new captcha.'
     };
   }
 }

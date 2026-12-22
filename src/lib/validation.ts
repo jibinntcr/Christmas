@@ -32,12 +32,12 @@ export const minimalRegisterSchema = z
     wishlist: cleanText(800).optional().default(''),
     challengeToken: z
       .string()
-      .min(10, 'Human verification challenge is missing. Please refresh.'),
+      .min(10, 'Captcha token is missing. Please refresh captcha.'),
     challengeAnswer: z
       .union([z.string(), z.number()])
       .transform((v) => String(v).trim())
       .refine((v) => /^-?\d{1,4}$/.test(v), {
-        message: 'Please enter the sum for Human Verification.'
+        message: 'Please enter the captcha answer.'
       }),
     // Anti-bot honeypot field (must remain empty)
     website: z.string().max(200).optional().default('')
@@ -54,7 +54,16 @@ export const memberLoginSchema = z.object({
     .toLowerCase()
     .email('Please enter your registered Mail ID.')
     .max(254),
-  password: z.string().min(1, 'Please enter your password.').max(128)
+  password: z.string().min(1, 'Please enter your password.').max(128),
+  challengeToken: z
+    .string()
+    .min(10, 'Please complete the captcha check.'),
+  challengeAnswer: z
+    .union([z.string(), z.number()])
+    .transform((v) => String(v).trim())
+    .refine((v) => /^-?\d{1,4}$/.test(v), {
+      message: 'Please enter the captcha answer.'
+    })
 });
 
 export const adminLoginSchema = z.object({

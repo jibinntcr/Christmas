@@ -6646,81 +6646,96 @@ footer.lux-ftr-outer {
   color: #8b263b;
 }
 
-/* Human Math Verification Card */
+/* Clean Compact Single-Row Captcha Card */
 .ss-reg-captcha-card {
-  border-radius: 16px;
-  padding: 15px 16px;
+  border-radius: 14px;
+  padding: 13px 16px;
   background: linear-gradient(180deg, #fdf9ef 0%, #f5ecda 100%);
-  border: 1px solid rgba(212, 175, 55, 0.55);
-  display: grid;
-  gap: 11px;
+  border: 1px solid rgba(212, 175, 55, 0.52);
 }
 
-.ss-reg-captcha-top {
+.ss-reg-captcha-inline {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
-.ss-reg-captcha-title {
-  display: block;
-  font-size: 12.5px;
+.ss-reg-captcha-label {
+  font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.5px;
-  color: #0c261d;
+  letter-spacing: 0.4px;
+  color: #12382a;
+  margin: 0;
+  white-space: nowrap;
 }
 
-.ss-reg-captcha-sub {
-  display: block;
-  font-size: 12.5px;
-  color: #4b5c54;
-  margin-top: 2px;
+.ss-reg-captcha-label .req {
+  color: #8b263b;
+  margin-left: 2px;
+}
+
+.ss-reg-captcha-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 220px;
+  justify-content: flex-end;
 }
 
 .ss-reg-refresh-btn {
+  width: 42px;
+  height: 42px;
   border: 1px solid rgba(180, 146, 84, 0.52);
   background: #ffffff;
   color: #123d32;
-  border-radius: 9px;
-  padding: 5px 11px;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
 }
 
 .ss-reg-refresh-btn:hover:not(:disabled) {
   background: #faf4e6;
 }
 
-.ss-reg-captcha-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
 .ss-reg-math-pill {
-  padding: 10px 16px;
-  min-height: 44px;
-  border-radius: 11px;
+  padding: 8px 14px;
+  min-height: 42px;
+  border-radius: 10px;
   background: linear-gradient(145deg, #123d32 0%, #092b23 100%);
   border: 1px solid #d4af37;
   color: #f6e3ad;
   font-family: var(--font-playfair), Georgia, serif;
   font-size: 16.5px;
-  font-weight: 700;
+  font-weight: 800;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   white-space: nowrap;
-  box-shadow: 0 4px 10px rgba(9, 43, 35, 0.16);
+  box-shadow: 0 3px 8px rgba(9, 43, 35, 0.16);
 }
 
 .ss-reg-math-input {
-  flex: 1 1 130px;
+  max-width: 118px;
+  min-height: 42px !important;
+  padding: 8px 11px !important;
   font-weight: 700;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .ss-reg-captcha-controls {
+    justify-content: flex-start;
+    width: 100%;
+  }
+  .ss-reg-math-input {
+    flex: 1 1 90px;
+    max-width: none;
+  }
 }
 
 .ss-reg-closed-box {

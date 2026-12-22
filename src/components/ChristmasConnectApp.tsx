@@ -12,6 +12,7 @@ import { AboutSection } from '@/components/AboutSection';
 import { LuxuryHeader } from '@/components/LuxuryHeader';
 import { LuxuryFooter } from '@/components/LuxuryFooter';
 import { RegistrationFormFields } from '@/components/RegistrationFormFields';
+import { SimpleMathCaptcha } from '@/components/SimpleMathCaptcha';
 import { playFestiveSound } from '@/lib/festiveAudio';
 
 export interface UserProfile {
@@ -73,9 +74,15 @@ function getFirstName(name: string): string {
 function calcProfileCompletion(u: UserProfile): number {
   let score = 40; // Name + Email + Delivery Address
   if (u.wishlist.trim()) score += 20;
-  if (u.photoUrl.trim()) score += 20;
-  if (u.city.trim() || u.state.trim() || u.hobbies.trim() || u.favoriteColorsOrSizes.trim()) {
-    score += 20;
+  if (u.photoUrl.trim()) score += 15;
+  if (u.phone.trim()) score += 15;
+  if (
+    u.city.trim() ||
+    u.state.trim() ||
+    u.hobbies.trim() ||
+    u.favoriteColorsOrSizes.trim()
+  ) {
+    score += 10;
   }
   return Math.min(100, score);
 }
@@ -297,6 +304,19 @@ export function ChristmasConnectApp({
     email: '',
     password: ''
   });
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [loginCaptcha, setLoginCaptcha] = useState({
+    token: '',
+    answer: '',
+    loading: true
+  });
+  const [loginCaptchaKey, setLoginCaptchaKey] = useState(0);
+  const handleLoginCaptchaChange = useCallback(
+    (next: { token: string; answer: string; loading: boolean }) => {
+      setLoginCaptcha(next);
+    },
+    []
+  );
 
   // Profile Form
   const [profileForm, setProfileForm] = useState({
@@ -367,18 +387,30 @@ export function ChristmasConnectApp({
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
+
+    if (!loginCaptcha.token || !loginCaptcha.answer.trim()) {
+      setAuthError('Please enter the captcha answer.');
+      return;
+    }
+
     setAuthBusy(true);
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(loginForm)
+        body: JSON.stringify({
+          email: loginForm.email,
+          password: loginForm.password,
+          challengeToken: loginCaptcha.token,
+          challengeAnswer: loginCaptcha.answer.trim()
+        })
       });
       const data = await res.json();
       if (!res.ok) {
         setAuthError(data.error || 'Invalid Mail ID or password.');
+        setLoginCaptchaKey((k) => k + 1);
       } else {
-        const meRes = await fetch('/api/me');
+        const meRes = await fetch('/api/me', { cache: 'no-store' });
         const meJson = await meRes.json();
         if (meJson.settings) setSettings(meJson.settings);
         setUser(data.user);
@@ -389,6 +421,7 @@ export function ChristmasConnectApp({
       }
     } catch {
       setAuthError('Network error. Please try again.');
+      setLoginCaptchaKey((k) => k + 1);
     } finally {
       setAuthBusy(false);
     }
@@ -854,14 +887,24 @@ export function ChristmasConnectApp({
                     </div>
 
                     <div className="ss-home-field">
-                      <label htmlFor="login-pass">
-                        PASSWORD <span className="req">*</span>
-                      </label>
+                      <div className="ss-reg-label-row">
+                        <label htmlFor="login-pass">
+                          PASSWORD <span className="req">*</span>
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => setShowLoginPassword((v) => !v)}
+                          className="ss-reg-peek-btn"
+                        >
+                          {showLoginPassword ? 'Hide' : 'Show'}
+                        </button>
+                      </div>
                       <input
                         id="login-pass"
                         className="ss-home-input"
-                        type="password"
+                        type={showLoginPassword ? 'text' : 'password'}
                         required
+                        autoComplete="current-password"
                         placeholder="Your password"
                         value={loginForm.password}
                         onChange={(e) =>
@@ -873,9 +916,16 @@ export function ChristmasConnectApp({
                       />
                     </div>
 
+                    <SimpleMathCaptcha
+                      idPrefix="login"
+                      refreshKey={loginCaptchaKey}
+                      disabled={authBusy}
+                      onChange={handleLoginCaptchaChange}
+                    />
+
                     <button
                       type="submit"
-                      disabled={authBusy}
+                      disabled={authBusy || loginCaptcha.loading}
                       className="ss-home-submit-btn"
                     >
                       {authBusy ? 'Signing In...' : 'Sign In'}
@@ -1358,21 +1408,32 @@ export function ChristmasConnectApp({
         ) : null}
 
         {/* ================================================================
-            LOGGED IN — VIEW 3: MY PROFILE SETTINGS
+            LOGGED IN — VIEW 3: MY PROFILE SETTINGS (WITH PHONE NUMBER)
            ================================================================ */}
         {user && view === 'profile' ? (
           <div className="dash-workspace-grid" style={{ marginTop: 0 }}>
-            <section className="card">
+            <section className="ss-home-auth-card">
               <div className="heading-row">
                 <div>
-                  <span className="small-title">Account &amp; Preferences</span>
-                  <h2>My Profile</h2>
+                  <span className="ss-home-kicker">
+                    ACCOUNT &amp; GIFT PREFERENCES
+                  </span>
+                  <h2
+                    style={{
+                      margin: '4px 0 6px',
+                      fontFamily:
+                        "var(--font-playfair), Georgia, 'Times New Roman', serif"
+                    }}
+                  >
+                    My Profile
+                  </h2>
                 </div>
                 <span className="badge">{user.email}</span>
               </div>
-              <p>
-                Details saved here are shared privately only with the one
-                participant matched as your Secret Santa.
+              <p style={{ color: '#4b5c54', marginTop: 0 }}>
+                Add your phone number, photograph, and gift hints here. Details
+                saved in My Profile are shared privately only with your assigned
+                Secret Santa.
               </p>
 
               {profileErr ? (
@@ -1386,7 +1447,13 @@ export function ChristmasConnectApp({
                 </div>
               ) : null}
 
-              <div className="photo-uploader">
+              <div
+                className="photo-uploader"
+                style={{
+                  background: '#fbf8f1',
+                  borderColor: 'rgba(180, 146, 84, 0.3)'
+                }}
+              >
                 {profileForm.photoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -1401,7 +1468,7 @@ export function ChristmasConnectApp({
                 )}
 
                 <div style={{ flex: 1, minWidth: 200 }}>
-                  <strong style={{ display: 'block', color: 'var(--midnight)' }}>
+                  <strong style={{ display: 'block', color: '#0c261d' }}>
                     Profile Photograph
                   </strong>
                   <span className="field-note" style={{ marginBottom: 10 }}>
@@ -1409,8 +1476,11 @@ export function ChristmasConnectApp({
                     recognizes you.
                   </span>
                   <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                    <label className="secondary" style={{ cursor: 'pointer' }}>
-                      📷 Upload Photo
+                    <label
+                      className="adm-exec-btn-outline"
+                      style={{ cursor: 'pointer' }}
+                    >
+                      Upload Photo
                       <input
                         type="file"
                         accept="image/png,image/jpeg,image/webp"
@@ -1421,7 +1491,7 @@ export function ChristmasConnectApp({
                     {profileForm.photoUrl ? (
                       <button
                         type="button"
-                        className="secondary"
+                        className="adm-exec-btn-outline"
                         onClick={() =>
                           setProfileForm((prev) => ({ ...prev, photoUrl: '' }))
                         }
@@ -1434,29 +1504,51 @@ export function ChristmasConnectApp({
               </div>
 
               <form onSubmit={handleSaveProfile} className="form-stack">
-                <div className="field-card">
-                  <label htmlFor="prof-name">
-                    NAME <span className="req">*</span>
-                  </label>
-                  <input
-                    id="prof-name"
-                    className="field-input"
-                    type="text"
-                    required
-                    value={profileForm.name}
-                    onChange={(e) =>
-                      setProfileForm({ ...profileForm, name: e.target.value })
-                    }
-                  />
+                <div className="form-two-col">
+                  <div className="ss-home-field">
+                    <label htmlFor="prof-name">
+                      FULL NAME <span className="req">*</span>
+                    </label>
+                    <input
+                      id="prof-name"
+                      className="ss-home-input"
+                      type="text"
+                      required
+                      value={profileForm.name}
+                      onChange={(e) =>
+                        setProfileForm({ ...profileForm, name: e.target.value })
+                      }
+                    />
+                  </div>
+
+                  <div className="ss-home-field">
+                    <label htmlFor="prof-phone">
+                      PHONE / MOBILE NUMBER (For Gift Delivery)
+                    </label>
+                    <input
+                      id="prof-phone"
+                      className="ss-home-input"
+                      type="tel"
+                      autoComplete="tel"
+                      placeholder="e.g., +91 98765 43210"
+                      value={profileForm.phone}
+                      onChange={(e) =>
+                        setProfileForm({
+                          ...profileForm,
+                          phone: e.target.value
+                        })
+                      }
+                    />
+                  </div>
                 </div>
 
-                <div className="field-card">
+                <div className="ss-home-field">
                   <label htmlFor="prof-addr">
                     DELIVERY Address (For GIFT) <span className="req">*</span>
                   </label>
                   <textarea
                     id="prof-addr"
-                    className="field-input"
+                    className="ss-home-input"
                     rows={2}
                     required
                     value={profileForm.deliveryAddress}
@@ -1469,32 +1561,37 @@ export function ChristmasConnectApp({
                   />
                 </div>
 
-                <div className="field-card">
+                <div className="ss-home-field">
                   <label htmlFor="prof-wish">
                     Wishlist within budget
                     <span className="field-note">{settings.budgetNote}</span>
                   </label>
                   <textarea
                     id="prof-wish"
-                    className="field-input"
+                    className="ss-home-input"
                     rows={2}
                     value={profileForm.wishlist}
                     onChange={(e) =>
-                      setProfileForm({ ...profileForm, wishlist: e.target.value })
+                      setProfileForm({
+                        ...profileForm,
+                        wishlist: e.target.value
+                      })
                     }
                   />
                 </div>
 
                 <div className="section-divider">
-                  <span className="small-title">Optional Additional Hints</span>
+                  <span className="ss-home-kicker">
+                    OPTIONAL ADDITIONAL HINTS
+                  </span>
                 </div>
 
                 <div className="form-two-col">
-                  <div className="field-card">
+                  <div className="ss-home-field">
                     <label htmlFor="prof-city">City</label>
                     <input
                       id="prof-city"
-                      className="field-input"
+                      className="ss-home-input"
                       type="text"
                       placeholder="e.g., Bengaluru"
                       value={profileForm.city}
@@ -1504,25 +1601,30 @@ export function ChristmasConnectApp({
                     />
                   </div>
 
-                  <div className="field-card">
+                  <div className="ss-home-field">
                     <label htmlFor="prof-state">State</label>
                     <input
                       id="prof-state"
-                      className="field-input"
+                      className="ss-home-input"
                       type="text"
                       placeholder="e.g., Karnataka"
                       value={profileForm.state}
                       onChange={(e) =>
-                        setProfileForm({ ...profileForm, state: e.target.value })
+                        setProfileForm({
+                          ...profileForm,
+                          state: e.target.value
+                        })
                       }
                     />
                   </div>
+                </div>
 
-                  <div className="field-card">
+                <div className="form-two-col">
+                  <div className="ss-home-field">
                     <label htmlFor="prof-dept">Department / Area</label>
                     <input
                       id="prof-dept"
-                      className="field-input"
+                      className="ss-home-input"
                       type="text"
                       placeholder="e.g., Computer Science"
                       value={profileForm.department}
@@ -1535,63 +1637,50 @@ export function ChristmasConnectApp({
                     />
                   </div>
 
-                  <div className="field-card">
-                    <label htmlFor="prof-phone">
-                      Courier Contact Phone (Optional)
+                  <div className="ss-home-field">
+                    <label htmlFor="prof-colors">
+                      Favorite Colors, Authors, or Shirt Size
                     </label>
                     <input
-                      id="prof-phone"
-                      className="field-input"
-                      type="tel"
-                      placeholder="Optional phone for parcel delivery"
-                      value={profileForm.phone}
+                      id="prof-colors"
+                      className="ss-home-input"
+                      type="text"
+                      placeholder="e.g., Navy blue, R.K. Narayan, Shirt size L"
+                      value={profileForm.favoriteColorsOrSizes}
                       onChange={(e) =>
-                        setProfileForm({ ...profileForm, phone: e.target.value })
+                        setProfileForm({
+                          ...profileForm,
+                          favoriteColorsOrSizes: e.target.value
+                        })
                       }
                     />
                   </div>
                 </div>
 
-                <div className="field-card">
-                  <label htmlFor="prof-colors">
-                    Favorite Colors, Authors, or Shirt Size
-                  </label>
+                <div className="ss-home-field">
+                  <label htmlFor="prof-hobbies">Hobbies &amp; Interests</label>
                   <input
-                    id="prof-colors"
-                    className="field-input"
+                    id="prof-hobbies"
+                    className="ss-home-input"
                     type="text"
-                    placeholder="e.g., Navy blue, R.K. Narayan, Shirt size L"
-                    value={profileForm.favoriteColorsOrSizes}
+                    placeholder="e.g., Reading, music, gardening, filter coffee"
+                    value={profileForm.hobbies}
                     onChange={(e) =>
                       setProfileForm({
                         ...profileForm,
-                        favoriteColorsOrSizes: e.target.value
+                        hobbies: e.target.value
                       })
                     }
                   />
                 </div>
 
-                <div className="field-card">
-                  <label htmlFor="prof-hobbies">Hobbies &amp; Interests</label>
-                  <input
-                    id="prof-hobbies"
-                    className="field-input"
-                    type="text"
-                    placeholder="e.g., Reading, music, gardening, filter coffee"
-                    value={profileForm.hobbies}
-                    onChange={(e) =>
-                      setProfileForm({ ...profileForm, hobbies: e.target.value })
-                    }
-                  />
-                </div>
-
-                <div className="field-card">
+                <div className="ss-home-field">
                   <label htmlFor="prof-bio">
                     Short Note for Your Secret Santa
                   </label>
                   <textarea
                     id="prof-bio"
-                    className="field-input"
+                    className="ss-home-input"
                     rows={2}
                     placeholder="Share a warm festive hello!"
                     value={profileForm.bio}
@@ -1605,13 +1694,14 @@ export function ChristmasConnectApp({
                   <button
                     type="submit"
                     disabled={profileSaving}
-                    className="primary"
+                    className="ss-home-submit-btn"
+                    style={{ width: 'auto', minWidth: 190 }}
                   >
-                    {profileSaving ? 'Saving...' : 'Save Changes'}
+                    {profileSaving ? 'Saving Profile...' : 'Save Profile Changes'}
                   </button>
                   <button
                     type="button"
-                    className="secondary"
+                    className="adm-exec-btn-outline"
                     onClick={() => setView('overview')}
                   >
                     Back to Dashboard

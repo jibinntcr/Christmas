@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import type { UserProfile } from '@/components/ChristmasConnectApp';
+import { SimpleMathCaptcha } from '@/components/SimpleMathCaptcha';
 
 export interface RegistrationFormFieldsProps {
   budgetNote: string;
@@ -26,40 +27,25 @@ export function RegistrationFormFields({
   // Anti-bot honeypot
   const [website, setWebsite] = useState('');
 
-  // Server-signed human math challenge
-  const [challengeQuestion, setChallengeQuestion] = useState<string>('');
-  const [challengeToken, setChallengeToken] = useState<string>('');
-  const [challengeAnswer, setChallengeAnswer] = useState<string>('');
-  const [challengeLoading, setChallengeLoading] = useState<boolean>(true);
+  const [captchaState, setCaptchaState] = useState({
+    token: '',
+    answer: '',
+    loading: true
+  });
+  const [captchaRefreshKey, setCaptchaRefreshKey] = useState(0);
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const loadChallenge = useCallback(async () => {
-    setChallengeLoading(true);
-    try {
-      const res = await fetch('/api/auth/challenge', { cache: 'no-store' });
-      const data = await res.json();
-      if (res.ok && data.question && data.challengeToken) {
-        setChallengeQuestion(data.question);
-        setChallengeToken(data.challengeToken);
-        setChallengeAnswer('');
-      }
-    } catch {
-      // ignore transient offline
-    } finally {
-      setChallengeLoading(false);
-    }
-  }, []);
+  const handleCaptchaChange = useCallback(
+    (next: { token: string; answer: string; loading: boolean }) => {
+      setCaptchaState(next);
+    },
+    []
+  );
 
-  useEffect(() => {
-    loadChallenge();
-  }, [loadChallenge]);
-
-  const passwordsEntered =
-    password.length > 0 && confirmPassword.length > 0;
-  const passwordsMatch =
-    passwordsEntered && password === confirmPassword;
+  const passwordsEntered = password.length > 0 && confirmPassword.length > 0;
+  const passwordsMatch = passwordsEntered && password === confirmPassword;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -77,8 +63,8 @@ export function RegistrationFormFields({
       return;
     }
 
-    if (!challengeToken || !challengeAnswer.trim()) {
-      setError('Please solve the Human Verification addition question.');
+    if (!captchaState.token || !captchaState.answer.trim()) {
+      setError('Please enter the captcha answer.');
       return;
     }
 
@@ -94,22 +80,21 @@ export function RegistrationFormFields({
           confirmPassword,
           deliveryAddress,
           wishlist,
-          challengeToken,
-          challengeAnswer: challengeAnswer.trim(),
+          challengeToken: captchaState.token,
+          challengeAnswer: captchaState.answer.trim(),
           website
         })
       });
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || 'Registration could not be completed.');
-        // Always load a fresh single-use math challenge after a failed attempt
-        loadChallenge();
+        setCaptchaRefreshKey((k) => k + 1);
       } else if (data.user) {
         onRegistered(data.user as UserProfile);
       }
     } catch {
       setError('Network error. Please check your connection and try again.');
-      loadChallenge();
+      setCaptchaRefreshKey((k) => k + 1);
     } finally {
       setBusy(false);
     }
@@ -137,13 +122,13 @@ export function RegistrationFormFields({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="form-stack" noValidate={false}>
+    <form onSubmit={handleSubmit} className="form-stack">
       <div className="ss-home-form-head">
         <span className="ss-home-kicker">GET STARTED</span>
         <h2>Join Secret Santa 2026</h2>
         <p>
-          Minimal 1-minute signup — add your photograph and extra profile hints
-          anytime after signing in.
+          Minimal 1-minute signup — add your photograph, phone number, and extra
+          gift hints anytime after signing in.
         </p>
       </div>
 
@@ -153,7 +138,7 @@ export function RegistrationFormFields({
         </div>
       ) : null}
 
-      {/* Hidden Honeypot Trap for Automated Bots */}
+      {/* Hidden Honeypot Trap */}
       <div
         aria-hidden="true"
         style={{
@@ -164,7 +149,7 @@ export function RegistrationFormFields({
           overflow: 'hidden'
         }}
       >
-        <label htmlFor="reg-website-hp">Leave this field blank</label>
+        <label htmlFor="reg-website-hp">Website</label>
         <input
           id="reg-website-hp"
           type="text"
@@ -211,7 +196,6 @@ export function RegistrationFormFields({
         />
       </div>
 
-      {/* Double Password Confirmation Row */}
       <div className="form-two-col">
         <div className="ss-home-field">
           <div className="ss-reg-label-row">
@@ -304,54 +288,16 @@ export function RegistrationFormFields({
         />
       </div>
 
-      {/* Human Verification (Number Addition Challenge) */}
-      <div className="ss-reg-captcha-card">
-        <div className="ss-reg-captcha-top">
-          <div>
-            <span className="ss-reg-captcha-title">
-              HUMAN VERIFICATION <span className="req">*</span>
-            </span>
-            <span className="ss-reg-captcha-sub">
-              Solve this quick sum to confirm you are human
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={loadChallenge}
-            disabled={challengeLoading || busy}
-            className="ss-reg-refresh-btn"
-            aria-label="Generate new verification numbers"
-          >
-            ↻ New Numbers
-          </button>
-        </div>
-
-        <div className="ss-reg-captcha-row">
-          <div className="ss-reg-math-pill" aria-live="polite">
-            {challengeLoading || !challengeQuestion
-              ? 'Loading...'
-              : `What is ${challengeQuestion} = ?`}
-          </div>
-          <input
-            id="reg-captcha-answer"
-            type="text"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            required
-            aria-label="Enter the sum of the two numbers"
-            placeholder="Enter sum"
-            className="ss-home-input ss-reg-math-input"
-            value={challengeAnswer}
-            onChange={(e) =>
-              setChallengeAnswer(e.target.value.replace(/[^0-9-]/g, ''))
-            }
-          />
-        </div>
-      </div>
+      <SimpleMathCaptcha
+        idPrefix="reg"
+        refreshKey={captchaRefreshKey}
+        disabled={busy}
+        onChange={handleCaptchaChange}
+      />
 
       <button
         type="submit"
-        disabled={busy || challengeLoading}
+        disabled={busy || captchaState.loading}
         className="ss-home-submit-btn"
       >
         {busy ? 'Creating Your Account...' : 'Complete Registration'}

@@ -172,6 +172,7 @@ export async function GET() {
         id: u.id,
         name: u.name,
         email: u.email,
+        phone: u.phone,
         city: u.city,
         state: u.state,
         department: u.department,
