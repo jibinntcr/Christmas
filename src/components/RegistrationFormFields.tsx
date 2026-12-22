@@ -29,7 +29,6 @@ export function RegistrationFormFields({
   const [showPasswords, setShowPasswords] = useState(false);
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [wishlist, setWishlist] = useState('');
-  // Anti-bot honeypot
   const [website, setWebsite] = useState('');
 
   const [captchaState, setCaptchaState] = useState({
@@ -62,9 +61,7 @@ export function RegistrationFormFields({
     }
 
     if (password !== confirmPassword) {
-      setError(
-        'Passwords do not match. Please re-check Password and Confirm Password.'
-      );
+      setError('Passwords do not match. Please check both password fields.');
       return;
     }
 
@@ -110,8 +107,8 @@ export function RegistrationFormFields({
       <div className="ss-reg-closed-box">
         <strong>Registration is Currently Closed</strong>
         <p>
-          The organizer has paused new registrations for Secret Santa 2026. If
-          you already have an account, please sign in with Member Login.
+          New registrations are paused right now. If you already registered, you
+          can sign in under Member Login.
         </p>
         {onSwitchToLogin ? (
           <button
@@ -119,7 +116,7 @@ export function RegistrationFormFields({
             onClick={onSwitchToLogin}
             className="adm-exec-btn-emerald"
           >
-            Go to Member Login →
+            Go to Member Login
           </button>
         ) : null}
       </div>
@@ -127,13 +124,12 @@ export function RegistrationFormFields({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="form-stack">
+    <form onSubmit={handleSubmit} className="ss-clean-form">
       <div className="ss-home-form-head">
-        <span className="ss-home-kicker">GET STARTED</span>
         <h2>Join Secret Santa 2026</h2>
         <p>
-          Minimal 1-minute signup — add your photograph, phone number, and extra
-          gift hints anytime after signing in.
+          Takes under a minute. You can add a profile photo, phone number, and
+          extra gift preferences anytime after signing in.
         </p>
       </div>
 
@@ -143,7 +139,6 @@ export function RegistrationFormFields({
         </div>
       ) : null}
 
-      {/* Hidden Honeypot Trap */}
       <div
         aria-hidden="true"
         style={{
@@ -168,7 +163,7 @@ export function RegistrationFormFields({
 
       <div className="ss-home-field">
         <label htmlFor="reg-name">
-          NAME <span className="req">*</span>
+          Full Name <span className="req">*</span>
         </label>
         <input
           id="reg-name"
@@ -178,7 +173,7 @@ export function RegistrationFormFields({
           minLength={2}
           maxLength={120}
           autoComplete="name"
-          placeholder="Your full name"
+          placeholder="Dr. / Prof. Full Name"
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
@@ -186,7 +181,7 @@ export function RegistrationFormFields({
 
       <div className="ss-home-field">
         <label htmlFor="reg-email">
-          OFFICIAL MAIL ID <span className="req">*</span>
+          Official Mail ID <span className="req">*</span>
         </label>
         <input
           id="reg-email"
@@ -195,7 +190,7 @@ export function RegistrationFormFields({
           required
           maxLength={254}
           autoComplete="email"
-          placeholder="your.name@example.org"
+          placeholder="name@organization.org"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
@@ -205,7 +200,7 @@ export function RegistrationFormFields({
         <div className="ss-home-field">
           <div className="ss-reg-label-row">
             <label htmlFor="reg-pass">
-              PASSWORD <span className="req">*</span>
+              Password <span className="req">*</span>
             </label>
             <button
               type="button"
@@ -223,7 +218,7 @@ export function RegistrationFormFields({
             minLength={6}
             maxLength={128}
             autoComplete="new-password"
-            placeholder="Min 6 characters"
+            placeholder="At least 6 characters"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
@@ -232,7 +227,7 @@ export function RegistrationFormFields({
         <div className="ss-home-field">
           <div className="ss-reg-label-row">
             <label htmlFor="reg-confirm-pass">
-              CONFIRM PASSWORD <span className="req">*</span>
+              Confirm Password <span className="req">*</span>
             </label>
             {passwordsEntered ? (
               <span
@@ -240,7 +235,7 @@ export function RegistrationFormFields({
                   passwordsMatch ? 'ok' : 'err'
                 }`}
               >
-                {passwordsMatch ? '✓ Matched' : '✕ Mismatch'}
+                {passwordsMatch ? 'Matched' : 'Does not match'}
               </span>
             ) : null}
           </div>
@@ -261,7 +256,7 @@ export function RegistrationFormFields({
 
       <div className="ss-home-field">
         <label htmlFor="reg-address">
-          DELIVERY Address (For GIFT) <span className="req">*</span>
+          Delivery Address (for Gift) <span className="req">*</span>
         </label>
         <textarea
           id="reg-address"
@@ -270,7 +265,7 @@ export function RegistrationFormFields({
           required
           minLength={5}
           maxLength={600}
-          placeholder="Complete postal address with city, state & PIN code"
+          placeholder="Street address, building, city, state, and PIN code"
           value={deliveryAddress}
           onChange={(e) => setDeliveryAddress(e.target.value)}
         />
@@ -278,19 +273,18 @@ export function RegistrationFormFields({
 
       <div className="ss-home-field">
         <label htmlFor="reg-wishlist">
-          Wishlist within budget (optional — favorite colors, authors, shirt
-          size, etc.)
-          <span className="field-note">{budgetNote}</span>
+          Wishlist &amp; Preferences <span className="opt-tag">(optional)</span>
         </label>
         <textarea
           id="reg-wishlist"
           className="ss-home-input"
           rows={2}
           maxLength={800}
-          placeholder="Optional gift ideas, favorite colors, authors, shirt size..."
+          placeholder="Books, coffee, desk plants, favorite colors, shirt size..."
           value={wishlist}
           onChange={(e) => setWishlist(e.target.value)}
         />
+        {budgetNote ? <span className="field-note">{budgetNote}</span> : null}
       </div>
 
       <SimpleMathCaptcha
@@ -306,7 +300,7 @@ export function RegistrationFormFields({
         disabled={busy || captchaState.loading}
         className="ss-home-submit-btn"
       >
-        {busy ? 'Creating Your Account...' : 'Complete Registration'}
+        {busy ? 'Creating Account...' : 'Complete Registration'}
       </button>
     </form>
   );

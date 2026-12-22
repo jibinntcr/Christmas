@@ -26,13 +26,6 @@ export function StandaloneRegisterApp({
       {/* Contained Floating Luxury Header */}
       <div className="lux-hdr-outer">
         <div className="lux-hdr-card">
-          <div className="lux-hdr-decor-layer" aria-hidden="true">
-            <div className="lux-hdr-warm-glow glow-left" />
-            <div className="lux-hdr-warm-glow glow-right" />
-            <span className="lux-hdr-sparkle sp-a">✦</span>
-            <span className="lux-hdr-sparkle sp-b">✧</span>
-          </div>
-
           <header className="lux-hdr-inner">
             <Link
               href="/"
@@ -40,7 +33,6 @@ export function StandaloneRegisterApp({
               aria-label="Secret Santa 2026 Home"
             >
               <span className="lux-hdr-gift-stage" aria-hidden="true">
-                <span className="lux-hdr-gift-sparkle gs-1">✦</span>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/header/emerald-gift-3d.webp"
@@ -101,13 +93,11 @@ export function StandaloneRegisterApp({
         {/* Dedicated Direct Registration Banner */}
         <section className="ss-direct-reg-banner">
           <div className="ss-direct-reg-banner-copy">
-            <span className="ss-home-eyebrow">
-              OFFICIAL PARTICIPANT INVITATION · SECRET SANTA 2026
-            </span>
-            <h1>Register for the Festive Gift Exchange</h1>
+            <span className="ss-home-eyebrow">Participant Registration</span>
+            <h1>Join Secret Santa 2026</h1>
             <p>
-              Different Cities. Wonderful People. One Festive Surprise. Complete
-              your 1-minute registration below to join the celebration.
+              Different Cities. Wonderful People. One Festive Surprise. Fill in
+              your details below to join the gift exchange.
             </p>
           </div>
         </section>

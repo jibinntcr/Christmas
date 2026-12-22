@@ -16,12 +16,10 @@ export interface LuxuryHeaderProps {
   publicPage: 'home' | 'about';
   authTab: 'register' | 'login';
   onBrandClick: () => void;
-  // Public navigation actions
   onNavigateHome: () => void;
   onNavigateAbout: () => void;
   onNavigateLogin: () => void;
   onNavigateJoin: () => void;
-  // Logged-in navigation actions
   onNavigateDashboard: () => void;
   onNavigateGames: () => void;
   onNavigateProfile: () => void;
@@ -35,9 +33,9 @@ function HomeIcon3D() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
-        d="M3.5 10.6L12 3.6L20.5 10.6V19.4C20.5 20.1 19.9 20.7 19.2 20.7H14.6V14.8H9.4V20.7H4.8C4.1 20.7 3.5 20.1 3.5 19.4V10.6Z"
+        d="M3.8 10.4L12 3.8L20.2 10.4V19.2C20.2 19.9 19.6 20.5 18.9 20.5H14.5V14.8H9.5V20.5H5.1C4.4 20.5 3.8 19.9 3.8 19.2V10.4Z"
         stroke="currentColor"
-        strokeWidth="1.9"
+        strokeWidth="1.85"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -49,12 +47,17 @@ function StoryIcon3D() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
-        d="M12 3.2L14.2 9.2L20.2 11.4L14.2 13.6L12 19.6L9.8 13.6L3.8 11.4L9.8 9.2L12 3.2Z"
+        d="M4.5 5.5C4.5 4.7 5.2 4 6 4H11.2C12.1 4 12.8 4.7 12.8 5.5V19.5C12.2 18.9 11.4 18.6 10.5 18.6H6C5.2 18.6 4.5 17.9 4.5 17.1V5.5Z"
         stroke="currentColor"
-        strokeWidth="1.85"
+        strokeWidth="1.8"
         strokeLinejoin="round"
       />
-      <circle cx="18.5" cy="5.5" r="1.3" fill="currentColor" />
+      <path
+        d="M19.5 5.5C19.5 4.7 18.8 4 18 4H12.8V19.5C13.4 18.9 14.2 18.6 15.1 18.6H18C18.8 18.6 19.5 17.9 19.5 17.1V5.5Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -62,10 +65,10 @@ function StoryIcon3D() {
 function GamesIcon3D() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.85" />
-      <circle cx="12" cy="12" r="2.3" stroke="currentColor" strokeWidth="1.7" />
+      <circle cx="12" cy="12" r="8.2" stroke="currentColor" strokeWidth="1.85" />
+      <circle cx="12" cy="12" r="2.2" stroke="currentColor" strokeWidth="1.7" />
       <path
-        d="M12 3.5V9.7M12 14.3V20.5M3.5 12H9.7M14.3 12H20.5"
+        d="M12 3.8V9.8M12 14.2V20.2M3.8 12H9.8M14.2 12H20.2"
         stroke="currentColor"
         strokeWidth="1.65"
         strokeLinecap="round"
@@ -77,11 +80,11 @@ function GamesIcon3D() {
 function LoginIcon3D() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="8.2" r="3.8" stroke="currentColor" strokeWidth="1.9" />
+      <circle cx="12" cy="8.2" r="3.6" stroke="currentColor" strokeWidth="1.85" />
       <path
-        d="M4.8 19.8C5.6 16.4 8.5 14.3 12 14.3C15.5 14.3 18.4 16.4 19.2 19.8"
+        d="M5 19.6C5.8 16.4 8.6 14.4 12 14.4C15.4 14.4 18.2 16.4 19 19.6"
         stroke="currentColor"
-        strokeWidth="1.9"
+        strokeWidth="1.85"
         strokeLinecap="round"
       />
     </svg>
@@ -114,16 +117,8 @@ export function LuxuryHeader({
     <>
       <div className="lux-hdr-outer">
         <div className="lux-hdr-card">
-          {/* Subtle Contained Corner Glow & Sparkles */}
-          <div className="lux-hdr-decor-layer" aria-hidden="true">
-            <div className="lux-hdr-warm-glow glow-left" />
-            <div className="lux-hdr-warm-glow glow-right" />
-            <span className="lux-hdr-sparkle sp-a">✦</span>
-            <span className="lux-hdr-sparkle sp-b">✧</span>
-          </div>
-
           <header className="lux-hdr-inner">
-            {/* LEFT: Brand Identity — Secret Santa 2026 ⇄ 2027 Animated 3D Flip */}
+            {/* LEFT: Clean Brand Identity — Secret Santa 2026 -> 2027 */}
             <Link
               href="/"
               className="lux-hdr-brand"
@@ -131,7 +126,6 @@ export function LuxuryHeader({
               onClick={onBrandClick}
             >
               <span className="lux-hdr-gift-stage" aria-hidden="true">
-                <span className="lux-hdr-gift-sparkle gs-1">✦</span>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/header/emerald-gift-3d.webp"
@@ -147,7 +141,7 @@ export function LuxuryHeader({
               </span>
             </Link>
 
-            {/* RIGHT: Desktop Contained Navigation Dock & Primary Action */}
+            {/* RIGHT: Desktop Navigation */}
             <nav className="lux-hdr-nav" aria-label="Primary navigation">
               {user ? (
                 <>
@@ -266,7 +260,7 @@ export function LuxuryHeader({
               )}
             </nav>
 
-            {/* MOBILE TOP-RIGHT QUICK 3D ACTION PILL */}
+            {/* MOBILE TOP-RIGHT QUICK ACTION */}
             <div className="lux-hdr-mobile-top-action">
               {user ? (
                 <button
@@ -289,13 +283,12 @@ export function LuxuryHeader({
                     aria-hidden="true"
                     className="lux-mob-top-pill-icon"
                   />
-                  <span>Join</span>
+                  <span>Register</span>
                 </button>
               )}
             </div>
           </header>
 
-          {/* Fine Metallic Gold Bottom Accent */}
           <div className="lux-hdr-gold-line" aria-hidden="true" />
         </div>
       </div>
@@ -303,10 +296,7 @@ export function LuxuryHeader({
       {/* ====================================================================
           MOBILE 3D BOTTOM NAVIGATION DOCK (INSTAGRAM / FACEBOOK STYLE)
          ==================================================================== */}
-      <nav
-        className="lux-mob-3d-dock"
-        aria-label="Mobile quick navigation"
-      >
+      <nav className="lux-mob-3d-dock" aria-label="Mobile navigation">
         {user ? (
           <div className="lux-mob-3d-track cols-5">
             <button
@@ -350,7 +340,7 @@ export function LuxuryHeader({
                 />
               </span>
               <span className="lux-mob-3d-label">
-                {user.hasRevealedFriend ? 'My Friend' : 'Surprise'}
+                {user.hasRevealedFriend ? 'Friend' : 'Reveal'}
               </span>
             </button>
 
@@ -426,7 +416,7 @@ export function LuxuryHeader({
                   aria-hidden="true"
                 />
               </span>
-              <span className="lux-mob-3d-label">Join</span>
+              <span className="lux-mob-3d-label">Register</span>
             </button>
 
             <button

@@ -255,15 +255,6 @@ export function AboutSection({
          ================================================================ */}
       <section className="ss-about-hero ss-about-reveal is-visible">
         <div className="ss-about-hero-glow" aria-hidden="true" />
-        <span className="ss-about-sparkle sp-1" aria-hidden="true">
-          ✦
-        </span>
-        <span className="ss-about-sparkle sp-2" aria-hidden="true">
-          ✧
-        </span>
-        <span className="ss-about-sparkle sp-3" aria-hidden="true">
-          ✦
-        </span>
 
         <div className="ss-about-hero-grid">
           <div className="ss-about-hero-copy">
@@ -350,9 +341,6 @@ export function AboutSection({
           </div>
 
           <aside className="ss-about-quote-panel" aria-label="Highlighted quote">
-            <span className="ss-about-quote-ornament" aria-hidden="true">
-              ✦
-            </span>
             <blockquote>
               “Sometimes, the most beautiful gift is simply knowing that someone
               thought about you.”
@@ -563,9 +551,6 @@ export function AboutSection({
          ================================================================ */}
       <section className="ss-about-closing ss-about-reveal">
         <div className="ss-about-closing-inner">
-          <span className="ss-about-sparkle-inline" aria-hidden="true">
-            ✦
-          </span>
           <h2>Let&apos;s Make Someone Smile This Year</h2>
           <p>
             Another year is coming to an end, and what better way to celebrate

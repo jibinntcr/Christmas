@@ -572,25 +572,6 @@ export function ChristmasConnectApp({
 
   return (
     <>
-      {!reducedMotion ? (
-        <div className="ambient-snow-layer" aria-hidden="true">
-          {SNOWFLAKES.map((flake) => (
-            <span
-              key={flake.id}
-              className="ambient-flake"
-              style={{
-                left: flake.left,
-                animationDuration: flake.duration,
-                animationDelay: flake.delay,
-                fontSize: flake.size
-              }}
-            >
-              ❄
-            </span>
-          ))}
-        </div>
-      ) : null}
-
       {/* LUXURY 3D FESTIVE NAVIGATION HEADER & MOBILE 3D DOCK */}
       <LuxuryHeader
         user={
@@ -699,19 +680,13 @@ export function ChristmasConnectApp({
             {/* 1. LUXURY EDITORIAL HOME HERO (MATCHING ABOUT PAGE) */}
             <section className="ss-home-hero">
               <div className="ss-home-hero-glow" aria-hidden="true" />
-              <span className="ss-home-sparkle sp-1" aria-hidden="true">
-                ✦
-              </span>
-              <span className="ss-home-sparkle sp-2" aria-hidden="true">
-                ✧
-              </span>
 
               <div className="ss-home-hero-grid">
                 <div className="ss-home-hero-copy">
                   <div className="ss-home-eyebrow-row">
                     <span className="ss-home-gold-rule" aria-hidden="true" />
                     <span className="ss-home-eyebrow">
-                      FESTIVE GIFT EXCHANGE · ACROSS INDIA
+                      Annual Colleague Gift Exchange
                     </span>
                   </div>
 
@@ -720,10 +695,9 @@ export function ChristmasConnectApp({
                     Different Cities. Wonderful People. One Festive Surprise.
                   </p>
                   <p className="ss-home-desc">
-                    Celebrate friendship, spread happiness and discover your
-                    Secret Santa friend. Register in under a minute, enjoy an
-                    optional festive activity and unwrap a confidential
-                    one-to-one gift match.
+                    Celebrate friendship, share a thoughtful gift, and discover
+                    your Secret Santa friend across cities. Sign up in a minute
+                    and unwrap your confidential one-to-one match.
                   </p>
 
                   <div className="ss-home-hero-actions">
@@ -762,14 +736,8 @@ export function ChristmasConnectApp({
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
                     >
-                      Explore Our Story →
+                      About the Tradition
                     </button>
-                  </div>
-
-                  <div className="ss-home-trust-pills">
-                    <span>✦ 1-Minute Minimal Signup</span>
-                    <span>✦ Confidential 1-to-1 Match</span>
-                    <span>✦ Optional Festive Mini-Games</span>
                   </div>
                 </div>
 
@@ -778,7 +746,7 @@ export function ChristmasConnectApp({
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src="/about/gift-wrapped.jpg"
-                      alt="Beautifully wrapped presents in deep forest green, burgundy, and warm ivory with champagne gold bows"
+                      alt="Wrapped festive presents in deep forest green, burgundy, and warm ivory"
                       loading="eager"
                     />
                     <div className="ss-home-hero-caption">
@@ -793,11 +761,10 @@ export function ChristmasConnectApp({
                         <strong>
                           {settings.registrationOpen
                             ? 'Registration Open for 2026'
-                            : 'Celebration Roster Locked'}
+                            : 'Roster Closed for Draw'}
                         </strong>
                         <span>
-                          One Secret Friend · One Thoughtful Gift · Countless
-                          Smiles
+                          Confidential 1-to-1 gift exchange across India
                         </span>
                       </div>
                     </div>
@@ -865,26 +832,26 @@ export function ChristmasConnectApp({
                     }}
                   />
                 ) : (
-                  <form onSubmit={handleLogin} className="form-stack">
+                  <form onSubmit={handleLogin} className="ss-clean-form">
                     <div className="ss-home-form-head">
-                      <span className="ss-home-kicker">WELCOME BACK</span>
-                      <h2>Sign In to Your Account</h2>
+                      <h2>Member Sign In</h2>
                       <p>
-                        Access your dashboard, update your gift profile, or
-                        unwrap your Secret Santa match.
+                        Sign in to view your dashboard, update your gift
+                        profile, or unwrap your Secret Santa match.
                       </p>
                     </div>
 
                     <div className="ss-home-field">
                       <label htmlFor="login-email">
-                        MAIL ID <span className="req">*</span>
+                        Official Mail ID <span className="req">*</span>
                       </label>
                       <input
                         id="login-email"
                         className="ss-home-input"
                         type="email"
                         required
-                        placeholder="your.name@example.org"
+                        autoComplete="email"
+                        placeholder="name@organization.org"
                         value={loginForm.email}
                         onChange={(e) =>
                           setLoginForm({ ...loginForm, email: e.target.value })
@@ -895,7 +862,7 @@ export function ChristmasConnectApp({
                     <div className="ss-home-field">
                       <div className="ss-reg-label-row">
                         <label htmlFor="login-pass">
-                          PASSWORD <span className="req">*</span>
+                          Password <span className="req">*</span>
                         </label>
                         <button
                           type="button"
@@ -911,7 +878,7 @@ export function ChristmasConnectApp({
                         type={showLoginPassword ? 'text' : 'password'}
                         required
                         autoComplete="current-password"
-                        placeholder="Your password"
+                        placeholder="Enter your password"
                         value={loginForm.password}
                         onChange={(e) =>
                           setLoginForm({
@@ -1509,11 +1476,11 @@ export function ChristmasConnectApp({
                 </div>
               </div>
 
-              <form onSubmit={handleSaveProfile} className="form-stack">
+              <form onSubmit={handleSaveProfile} className="ss-clean-form">
                 <div className="form-two-col">
                   <div className="ss-home-field">
                     <label htmlFor="prof-name">
-                      FULL NAME <span className="req">*</span>
+                      Full Name <span className="req">*</span>
                     </label>
                     <input
                       id="prof-name"
@@ -1529,14 +1496,15 @@ export function ChristmasConnectApp({
 
                   <div className="ss-home-field">
                     <label htmlFor="prof-phone">
-                      PHONE / MOBILE NUMBER (For Gift Delivery)
+                      Phone / Mobile Number{' '}
+                      <span className="opt-tag">(for courier delivery)</span>
                     </label>
                     <input
                       id="prof-phone"
                       className="ss-home-input"
                       type="tel"
                       autoComplete="tel"
-                      placeholder="e.g., +91 98765 43210"
+                      placeholder="+91 98765 43210"
                       value={profileForm.phone}
                       onChange={(e) =>
                         setProfileForm({
@@ -1550,7 +1518,7 @@ export function ChristmasConnectApp({
 
                 <div className="ss-home-field">
                   <label htmlFor="prof-addr">
-                    DELIVERY Address (For GIFT) <span className="req">*</span>
+                    Delivery Address (for Gift) <span className="req">*</span>
                   </label>
                   <textarea
                     id="prof-addr"
@@ -1569,8 +1537,8 @@ export function ChristmasConnectApp({
 
                 <div className="ss-home-field">
                   <label htmlFor="prof-wish">
-                    Wishlist within budget
-                    <span className="field-note">{settings.budgetNote}</span>
+                    Wishlist &amp; Preferences{' '}
+                    <span className="opt-tag">(optional)</span>
                   </label>
                   <textarea
                     id="prof-wish"
@@ -1584,6 +1552,9 @@ export function ChristmasConnectApp({
                       })
                     }
                   />
+                  {settings.budgetNote ? (
+                    <span className="field-note">{settings.budgetNote}</span>
+                  ) : null}
                 </div>
 
                 <div className="section-divider">

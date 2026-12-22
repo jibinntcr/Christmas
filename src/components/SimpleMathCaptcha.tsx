@@ -67,7 +67,6 @@ export function SimpleMathCaptcha({
     }
   }, []);
 
-  // Sync initial SSR challenge to parent on first mount, or fetch if none supplied / refreshKey increments
   const mountedWithInitialRef = useRef(hasInitial);
 
   useEffect(() => {
@@ -89,42 +88,53 @@ export function SimpleMathCaptcha({
   };
 
   return (
-    <div className="ss-reg-captcha-card">
-      <div className="ss-reg-captcha-inline">
-        <label htmlFor={`${idPrefix}-captcha`} className="ss-reg-captcha-label">
-          CAPTCHA <span className="req">*</span>
-        </label>
+    <div className="ss-home-field">
+      <label htmlFor={`${idPrefix}-captcha`}>
+        Captcha <span className="req">*</span>
+      </label>
 
-        <div className="ss-reg-captcha-controls">
-          <div className="ss-reg-math-pill" aria-live="polite">
-            {loading || !question ? '...' : `${question} =`}
-          </div>
-
-          <input
-            id={`${idPrefix}-captcha`}
-            type="text"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            required
-            disabled={disabled || loading || !question}
-            placeholder="Answer"
-            aria-label="Captcha math answer"
-            className="ss-home-input ss-reg-math-input"
-            value={answer}
-            onChange={(e) => handleAnswerChange(e.target.value)}
-          />
-
-          <button
-            type="button"
-            onClick={loadChallenge}
-            disabled={loading || disabled}
-            className="ss-reg-refresh-btn"
-            title="New captcha"
-            aria-label="Refresh captcha"
-          >
-            ↻
-          </button>
+      <div className="ss-reg-captcha-bar">
+        <div className="ss-reg-math-pill" aria-live="polite">
+          {loading || !question ? '...' : `${question} =`}
         </div>
+
+        <input
+          id={`${idPrefix}-captcha`}
+          type="text"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          required
+          disabled={disabled || loading || !question}
+          placeholder="Total"
+          aria-label="Captcha math answer"
+          className="ss-home-input ss-reg-math-input"
+          value={answer}
+          onChange={(e) => handleAnswerChange(e.target.value)}
+        />
+
+        <button
+          type="button"
+          onClick={loadChallenge}
+          disabled={loading || disabled}
+          className="ss-reg-refresh-btn"
+          title="New numbers"
+          aria-label="Refresh captcha numbers"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+        </button>
       </div>
     </div>
   );
