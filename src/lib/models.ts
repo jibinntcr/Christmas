@@ -179,12 +179,12 @@ export async function ensureDatabaseReady(): Promise<void> {
       `
     ]);
 
-    // Ensure default organizer admin account ('admin' / 'admin123') and temporary demo member exist
+    // Ensure default organizer admin account ('admin' / 'admin123') exists
     const adminTargetPassword = process.env.ADMIN_PASSWORD?.trim() || 'admin123';
     const existingSeeds = await sql`
       SELECT id, email, password_hash
       FROM users
-      WHERE email IN ('admin', 'demo@secretsanta.com')
+      WHERE email = 'admin'
     `;
 
     const existingAdmin = existingSeeds.find((r) => r.email === 'admin');
@@ -224,40 +224,6 @@ export async function ensureDatabaseReady(): Promise<void> {
           WHERE email = 'admin'
         `;
       }
-    }
-
-    const existingDemo = existingSeeds.find(
-      (r) => r.email === 'demo@secretsanta.com'
-    );
-    if (!existingDemo) {
-      const demoHash = await bcrypt.hash('demo123', 10);
-      await sql`
-        INSERT INTO users (
-          id,
-          name,
-          email,
-          password_hash,
-          delivery_address,
-          wishlist,
-          city,
-          state,
-          department,
-          role
-        )
-        VALUES (
-          ${crypto.randomUUID()},
-          'Demo Member',
-          'demo@secretsanta.com',
-          ${demoHash},
-          '12 Park Avenue, Indiranagar, Bengaluru, Karnataka 560038',
-          'Coffee mug, hardcover fiction books, dark chocolates',
-          'Bengaluru',
-          'Karnataka',
-          'Faculty Celebration',
-          'participant'
-        )
-        ON CONFLICT (email) DO NOTHING
-      `;
     }
   })().catch((err) => {
     initPromise = null;
