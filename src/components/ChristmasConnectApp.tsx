@@ -10,6 +10,7 @@ import {
 import { GreetingCardStudio } from '@/components/GreetingCardStudio';
 import { AboutSection } from '@/components/AboutSection';
 import { LuxuryHeader } from '@/components/LuxuryHeader';
+import { LuxuryFooter } from '@/components/LuxuryFooter';
 import { playFestiveSound } from '@/lib/festiveAudio';
 
 export interface UserProfile {
@@ -568,15 +569,20 @@ export function ChristmasConnectApp({
         </div>
       ) : null}
 
-      {/* LUXURY 3D FESTIVE NAVIGATION HEADER */}
+      {/* LUXURY 3D FESTIVE NAVIGATION HEADER & MOBILE 3D DOCK */}
       <LuxuryHeader
-        user={user ? { name: user.name, photoUrl: user.photoUrl } : null}
+        user={
+          user
+            ? {
+                name: user.name,
+                photoUrl: user.photoUrl,
+                hasRevealedFriend: user.hasRevealedFriend
+              }
+            : null
+        }
         view={view}
         publicPage={publicPage}
         authTab={authTab}
-        mobileMenuOpen={mobileMenuOpen}
-        onToggleMobileMenu={() => setMobileMenuOpen((o) => !o)}
-        onCloseMobileMenu={() => setMobileMenuOpen(false)}
         onBrandClick={() => {
           setView('overview');
           setPublicPage('home');
@@ -631,6 +637,13 @@ export function ChristmasConnectApp({
         onNavigateProfile={() => {
           setView('profile');
           window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onTriggerSurprise={() => {
+          if (user?.hasRevealedFriend) {
+            handleViewFriendInstantly();
+          } else {
+            handleLaunchHumorousAndCinematicReveal();
+          }
         }}
         onLogout={handleLogout}
         getInitials={getInitials}
@@ -1742,25 +1755,53 @@ export function ChristmasConnectApp({
         ) : null}
       </main>
 
-      <footer>
-        <div>
-          <strong>Secret Santa 2026</strong> · Different Cities. Wonderful
-          People. One Festive Surprise.
-        </div>
-        <div>
-          <button
-            type="button"
-            onClick={() => {
-              if (user) setView('about');
-              else setPublicPage('about');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="link-btn"
-          >
-            About this celebration
-          </button>
-        </div>
-      </footer>
+      <LuxuryFooter
+        isLoggedIn={Boolean(user)}
+        onNavigateHome={() => {
+          setPublicPage('home');
+          setAuthTab('register');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onNavigateAbout={() => {
+          if (user) setView('about');
+          else setPublicPage('about');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onNavigateJoin={() => {
+          setPublicPage('home');
+          setAuthTab('register');
+          setAuthError(null);
+          setTimeout(() => {
+            document
+              .getElementById('celebration-auth-card')
+              ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 40);
+        }}
+        onNavigateLogin={() => {
+          setPublicPage('home');
+          setAuthTab('login');
+          setLoginForm({ email: '', password: '' });
+          setAuthError(null);
+          setTimeout(() => {
+            document
+              .getElementById('celebration-auth-card')
+              ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 40);
+        }}
+        onNavigateDashboard={() => {
+          setView('overview');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onNavigateGames={() => {
+          setHomeResetKey((k) => k + 1);
+          setView('games');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onNavigateProfile={() => {
+          setView('profile');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
 
       <HumorousLoadingModal
         open={humorousLoading}
