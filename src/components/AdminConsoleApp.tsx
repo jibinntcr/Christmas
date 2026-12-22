@@ -388,10 +388,23 @@ export function AdminConsoleApp({
     URL.revokeObjectURL(url);
   };
 
+  const handleCopyRegistrationLink = async () => {
+    const shareUrl = `${window.location.origin}/register`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      notify(`Direct registration link copied: ${shareUrl}`);
+    } catch {
+      notify(shareUrl);
+    }
+  };
+
   const handleDownloadRosterCsv = () => {
     if (!adminData) return;
-    const esc = (s: string) =>
-      /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    // Neutralize CSV formula injection (=, +, -, @, tab, CR) and quote commas/newlines
+    const esc = (rawVal: string) => {
+      const safe = /^[=+\-@\t\r]/.test(rawVal) ? `'${rawVal}` : rawVal;
+      return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+    };
     const csv =
       'Name,Email ID,City,State,Department,Photo Uploaded,Wishlist Added,Reveal Status,Joined Date\n' +
       adminData.roster
@@ -826,6 +839,14 @@ export function AdminConsoleApp({
               </div>
 
               <div className="adm-exec-command-actions">
+                <button
+                  type="button"
+                  onClick={handleCopyRegistrationLink}
+                  className="adm-exec-btn-gold"
+                >
+                  🔗 Copy Registration Link (/register)
+                </button>
+
                 {adminData ? (
                   <button
                     type="button"
@@ -856,7 +877,7 @@ export function AdminConsoleApp({
                   type="button"
                   disabled={!adminData || adminData.roster.length === 0}
                   onClick={handleDownloadRosterCsv}
-                  className="adm-exec-btn-gold"
+                  className="adm-exec-btn-glass"
                 >
                   ⬇ Export Report (.CSV)
                 </button>

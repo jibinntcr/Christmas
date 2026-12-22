@@ -15,7 +15,15 @@ import {
   updateEventSettings,
   type UserRecord
 } from '@/lib/models';
-import { eventSettingsSchema, sanitizeInput } from '@/lib/validation';
+import { verifySameOrigin } from '@/lib/security';
+import {
+  adminCreateParticipantSchema,
+  adminUpdateParticipantSchema,
+  eventSettingsSchema,
+  sanitizeInput
+} from '@/lib/validation';
+
+export const dynamic = 'force-dynamic';
 
 function cryptoShuffle<T>(arr: readonly T[]): T[] {
   const copy = [...arr];
@@ -26,11 +34,6 @@ function cryptoShuffle<T>(arr: readonly T[]): T[] {
   return copy;
 }
 
-/**
- * Samples multiple cryptographically random Hamiltonian cycles and selects
- * the cycle with the highest cross-city / cross-state diversity while
- * strictly guaranteeing a 1-to-1 bijection, 0 self-matches, and 0 duplicates.
- */
 function buildOptimalCrossCityCycle(
   users: readonly UserRecord[]
 ): Array<{ giverId: string; receiverId: string }> {
@@ -114,9 +117,17 @@ const SAMPLE_COLLEAGUES = [
   }
 ];
 
-export async function GET() {
+async function requireStrictAdmin() {
   const admin = await getSessionUser();
-  if (!admin || admin.role !== 'admin') {
+  if (!admin || admin.role !== 'admin' || admin.email !== 'admin') {
+    return null;
+  }
+  return admin;
+}
+
+export async function GET() {
+  const admin = await requireStrictAdmin();
+  if (!admin) {
     return NextResponse.json(
       { error: 'Organizer access required.' },
       { status: 403 }
@@ -138,46 +149,60 @@ export async function GET() {
     users.map((u) => u.state.trim().toLowerCase()).filter(Boolean)
   ).size;
 
-  return NextResponse.json({
-    stats: {
-      totalFaculty: users.length,
-      revealedCount,
-      pendingRevealCount: Math.max(0, users.length - revealedCount),
-      wishlistCount,
-      photoCount,
-      citiesCount,
-      statesCount
+  return NextResponse.json(
+    {
+      stats: {
+        totalFaculty: users.length,
+        revealedCount,
+        pendingRevealCount: Math.max(0, users.length - revealedCount),
+        wishlistCount,
+        photoCount,
+        citiesCount,
+        statesCount
+      },
+      settings: {
+        welcomeTitle: settings.welcomeTitle,
+        welcomeMessage: settings.welcomeMessage,
+        budgetNote: settings.budgetNote,
+        registrationOpen: settings.registrationOpen,
+        drawGenerated: settings.drawGenerated,
+        drawGeneratedAt: settings.drawGeneratedAt
+      },
+      roster: users.map((u) => ({
+        id: u.id,
+        name: u.name,
+        email: u.email,
+        city: u.city,
+        state: u.state,
+        department: u.department,
+        deliveryAddress: u.deliveryAddress,
+        wishlist: u.wishlist,
+        hasPhoto: Boolean(u.photoUrl),
+        hasWishlist: Boolean(u.wishlist.trim()),
+        hasRevealedFriend: u.hasRevealedFriend,
+        revealedAt: u.revealedAt,
+        lastLoginAt: u.lastLoginAt,
+        createdAt: u.createdAt
+      }))
     },
-    settings: {
-      welcomeTitle: settings.welcomeTitle,
-      welcomeMessage: settings.welcomeMessage,
-      budgetNote: settings.budgetNote,
-      registrationOpen: settings.registrationOpen,
-      drawGenerated: settings.drawGenerated,
-      drawGeneratedAt: settings.drawGeneratedAt
-    },
-    roster: users.map((u) => ({
-      id: u.id,
-      name: u.name,
-      email: u.email,
-      city: u.city,
-      state: u.state,
-      department: u.department,
-      deliveryAddress: u.deliveryAddress,
-      wishlist: u.wishlist,
-      hasPhoto: Boolean(u.photoUrl),
-      hasWishlist: Boolean(u.wishlist.trim()),
-      hasRevealedFriend: u.hasRevealedFriend,
-      revealedAt: u.revealedAt,
-      lastLoginAt: u.lastLoginAt,
-      createdAt: u.createdAt
-    }))
-  });
+    {
+      headers: {
+        'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0'
+      }
+    }
+  );
 }
 
 export async function POST(req: Request) {
-  const admin = await getSessionUser();
-  if (!admin || admin.role !== 'admin') {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json(
+      { error: 'Cross-origin admin request blocked.' },
+      { status: 403 }
+    );
+  }
+
+  const admin = await requireStrictAdmin();
+  if (!admin) {
     return NextResponse.json(
       { error: 'Organizer access required.' },
       { status: 403 }
@@ -230,38 +255,42 @@ export async function POST(req: Request) {
       );
     }
 
-    const name = String(raw.name || '').trim();
-    const email = String(raw.email || '')
-      .trim()
-      .toLowerCase();
-    const password = String(raw.password || 'SecretSanta@2026');
-    const city = String(raw.city || '').trim();
-    const state = String(raw.state || '').trim();
-    const department = String(raw.department || '').trim();
-    const deliveryAddress =
-      String(raw.deliveryAddress || '').trim() ||
-      [city, state].filter(Boolean).join(', ') ||
-      'Address to be updated in My Profile';
-    const wishlist = String(raw.wishlist || '').trim();
-
-    if (name.length < 2) {
+    const parsed = adminCreateParticipantSchema.safeParse({
+      ...raw,
+      password:
+        typeof raw.password === 'string' && raw.password.trim() !== ''
+          ? raw.password
+          : 'SecretSanta@2026'
+    });
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: 'Participant name must be at least 2 characters.' },
+        { error: parsed.error.issues[0]?.message || 'Invalid participant data.' },
         { status: 400 }
       );
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email === 'admin') {
+
+    const {
+      name,
+      email,
+      password,
+      city,
+      state,
+      department,
+      deliveryAddress: rawAddr,
+      wishlist
+    } = parsed.data;
+
+    if (email === 'admin') {
       return NextResponse.json(
         { error: 'Please provide a valid participant email address.' },
         { status: 400 }
       );
     }
-    if (password.length < 6) {
-      return NextResponse.json(
-        { error: 'Temporary password must be at least 6 characters.' },
-        { status: 400 }
-      );
-    }
+
+    const deliveryAddress =
+      rawAddr ||
+      [city, state].filter(Boolean).join(', ') ||
+      'Address to be updated in My Profile';
 
     const exists = await findUserByEmail(email);
     if (exists) {
@@ -291,32 +320,19 @@ export async function POST(req: Request) {
   }
 
   if (action === 'update_participant') {
-    const id = String(raw.id || '').trim();
-    const name = String(raw.name || '').trim();
-    const city = String(raw.city || '').trim();
-    const state = String(raw.state || '').trim();
-    const department = String(raw.department || '').trim();
-    const deliveryAddress = String(raw.deliveryAddress || '').trim();
-    const wishlist = String(raw.wishlist || '').trim();
-
-    if (!id || name.length < 2 || deliveryAddress.length < 5) {
+    const parsed = adminUpdateParticipantSchema.safeParse(raw);
+    if (!parsed.success) {
       return NextResponse.json(
         {
           error:
+            parsed.error.issues[0]?.message ||
             'Participant name and complete delivery address are required.'
         },
         { status: 400 }
       );
     }
 
-    const updated = await adminUpdateParticipant(id, {
-      name,
-      city,
-      state,
-      department,
-      deliveryAddress,
-      wishlist
-    });
+    const updated = await adminUpdateParticipant(parsed.data.id, parsed.data);
 
     if (!updated) {
       return NextResponse.json(
@@ -332,11 +348,11 @@ export async function POST(req: Request) {
   }
 
   if (action === 'reset_participant_password') {
-    const id = String(raw.id || '').trim();
+    const id = String(raw.id || '').trim().slice(0, 80);
     const newPassword = String(raw.newPassword || '').trim();
-    if (!id || newPassword.length < 6) {
+    if (!id || newPassword.length < 6 || newPassword.length > 128) {
       return NextResponse.json(
-        { error: 'New password must be at least 6 characters.' },
+        { error: 'New password must be between 6 and 128 characters.' },
         { status: 400 }
       );
     }
@@ -364,7 +380,7 @@ export async function POST(req: Request) {
         { status: 409 }
       );
     }
-    const id = String(raw.id || '').trim();
+    const id = String(raw.id || '').trim().slice(0, 80);
     if (!id) {
       return NextResponse.json(
         { error: 'Participant ID is required.' },
@@ -423,7 +439,8 @@ export async function POST(req: Request) {
         { status: 409 }
       );
     }
-    const csvText = typeof raw.csvText === 'string' ? raw.csvText.trim() : '';
+    const csvText =
+      typeof raw.csvText === 'string' ? raw.csvText.trim().slice(0, 250000) : '';
     if (!csvText) {
       return NextResponse.json(
         {
@@ -491,12 +508,13 @@ export async function POST(req: Request) {
     let skipped = 0;
     const defaultImportHash = await hashPassword('SecretSanta@2026');
 
-    for (let r = 1; r < lines.length; r++) {
+    const maxRows = Math.min(lines.length, 501);
+    for (let r = 1; r < maxRows; r++) {
       const cols = splitLine(lines[r]);
-      const name = (cols[idxName] || '').trim();
-      const email = (cols[idxEmail] || '').trim().toLowerCase();
+      const name = (cols[idxName] || '').trim().slice(0, 120);
+      const email = (cols[idxEmail] || '').trim().toLowerCase().slice(0, 254);
       if (
-        !name ||
+        name.length < 2 ||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
         email === 'admin'
       ) {
@@ -508,14 +526,15 @@ export async function POST(req: Request) {
         skipped++;
         continue;
       }
-      const city = idxCity >= 0 ? cols[idxCity] || '' : '';
-      const state = idxState >= 0 ? cols[idxState] || '' : '';
-      const department = idxDept >= 0 ? cols[idxDept] || '' : '';
-      const deliveryAddress =
+      const city = (idxCity >= 0 ? cols[idxCity] || '' : '').slice(0, 80);
+      const state = (idxState >= 0 ? cols[idxState] || '' : '').slice(0, 80);
+      const department = (idxDept >= 0 ? cols[idxDept] || '' : '').slice(0, 120);
+      const deliveryAddress = (
         (idxAddr >= 0 ? cols[idxAddr] : '') ||
         [city, state].filter(Boolean).join(', ') ||
-        'Address to be updated in My Profile';
-      const wishlist = idxWish >= 0 ? cols[idxWish] || '' : '';
+        'Address to be updated in My Profile'
+      ).slice(0, 600);
+      const wishlist = (idxWish >= 0 ? cols[idxWish] || '' : '').slice(0, 800);
 
       await createUser({
         name,

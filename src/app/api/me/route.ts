@@ -5,13 +5,19 @@ import {
   serializeUserPublic,
   updateUserProfile
 } from '@/lib/models';
+import { verifySameOrigin } from '@/lib/security';
 import { profileUpdateSchema, sanitizeInput } from '@/lib/validation';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
-  const [user, settings] = await Promise.all([
+  const [sessionUser, settings] = await Promise.all([
     getSessionUser(),
     getOrCreateSettings()
   ]);
+
+  const user =
+    sessionUser && sessionUser.email !== 'admin' ? sessionUser : null;
 
   return NextResponse.json({
     settings: {
@@ -27,8 +33,15 @@ export async function GET() {
 }
 
 export async function PATCH(req: Request) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json(
+      { error: 'Cross-origin profile update blocked.' },
+      { status: 403 }
+    );
+  }
+
   const user = await getSessionUser();
-  if (!user) {
+  if (!user || user.email === 'admin') {
     return NextResponse.json({ error: 'Please sign in first.' }, { status: 401 });
   }
 

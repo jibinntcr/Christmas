@@ -6,6 +6,9 @@ import {
   markUserFriendRevealed,
   type UserRecord
 } from '@/lib/models';
+import { verifySameOrigin } from '@/lib/security';
+
+export const dynamic = 'force-dynamic';
 
 function serializeFriend(friend: UserRecord) {
   return {
@@ -26,7 +29,7 @@ function serializeFriend(friend: UserRecord) {
 
 export async function GET() {
   const user = await getSessionUser();
-  if (!user) {
+  if (!user || user.email === 'admin') {
     return NextResponse.json(
       { error: 'Authentication required.' },
       { status: 401 }
@@ -56,9 +59,13 @@ export async function GET() {
   });
 }
 
-export async function POST() {
+export async function POST(req: Request) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: 'Blocked.' }, { status: 403 });
+  }
+
   const user = await getSessionUser();
-  if (!user) {
+  if (!user || user.email === 'admin') {
     return NextResponse.json(
       { error: 'Authentication required.' },
       { status: 401 }

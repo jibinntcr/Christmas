@@ -11,6 +11,7 @@ import { GreetingCardStudio } from '@/components/GreetingCardStudio';
 import { AboutSection } from '@/components/AboutSection';
 import { LuxuryHeader } from '@/components/LuxuryHeader';
 import { LuxuryFooter } from '@/components/LuxuryFooter';
+import { RegistrationFormFields } from '@/components/RegistrationFormFields';
 import { playFestiveSound } from '@/lib/festiveAudio';
 
 export interface UserProfile {
@@ -259,6 +260,24 @@ export function ChristmasConnectApp({
     if (typeof window === 'undefined') return;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (mq.matches) setReducedMotion(true);
+
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get('tab');
+    const pageParam = params.get('page');
+    if (pageParam === 'about') {
+      setPublicPage('about');
+    } else if (tabParam === 'login') {
+      setPublicPage('home');
+      setAuthTab('login');
+      setTimeout(() => {
+        document
+          .getElementById('celebration-auth-card')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    } else if (tabParam === 'register') {
+      setPublicPage('home');
+      setAuthTab('register');
+    }
   }, []);
 
   // Logged-in views: 'overview' | 'games' | 'profile' | 'about'
@@ -273,14 +292,6 @@ export function ChristmasConnectApp({
 
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-
-  const [regForm, setRegForm] = useState({
-    name: '',
-    email: '',
-    password: '',
-    deliveryAddress: '',
-    wishlist: ''
-  });
 
   const [loginForm, setLoginForm] = useState({
     email: '',
@@ -353,33 +364,6 @@ export function ChristmasConnectApp({
   }, [user?.hasRevealedFriend]);
 
   /* ---------------- AUTH HANDLERS ---------------- */
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthError(null);
-    setAuthBusy(true);
-    try {
-      const res = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(regForm)
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setAuthError(data.error || 'Registration failed.');
-      } else {
-        setUser(data.user);
-        syncProfileForm(data.user);
-        setView('overview');
-        playFestiveSound('bell', soundEnabled);
-        notify(`Welcome, ${getFirstName(data.user.name)}!`);
-      }
-    } catch {
-      setAuthError('Network error. Please try again.');
-    } finally {
-      setAuthBusy(false);
-    }
-  };
-
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
@@ -819,125 +803,28 @@ export function ChristmasConnectApp({
                   </button>
                 </div>
 
-                {authError ? (
+                {authError && authTab === 'login' ? (
                   <div className="alert-error" role="alert">
                     {authError}
                   </div>
                 ) : null}
 
                 {authTab === 'register' ? (
-                  <form onSubmit={handleRegister} className="form-stack">
-                    <div className="ss-home-form-head">
-                      <span className="ss-home-kicker">GET STARTED</span>
-                      <h2>Join Secret Santa 2026</h2>
-                      <p>
-                        Minimal 1-minute signup — add your photograph and extra
-                        profile hints anytime after signing in.
-                      </p>
-                    </div>
-
-                    <div className="ss-home-field">
-                      <label htmlFor="reg-name">
-                        NAME <span className="req">*</span>
-                      </label>
-                      <input
-                        id="reg-name"
-                        className="ss-home-input"
-                        type="text"
-                        required
-                        placeholder="Your full name"
-                        value={regForm.name}
-                        onChange={(e) =>
-                          setRegForm({ ...regForm, name: e.target.value })
-                        }
-                      />
-                    </div>
-
-                    <div className="form-two-col">
-                      <div className="ss-home-field">
-                        <label htmlFor="reg-email">
-                          OFFICIAL MAIL ID <span className="req">*</span>
-                        </label>
-                        <input
-                          id="reg-email"
-                          className="ss-home-input"
-                          type="email"
-                          required
-                          placeholder="your.name@example.org"
-                          value={regForm.email}
-                          onChange={(e) =>
-                            setRegForm({ ...regForm, email: e.target.value })
-                          }
-                        />
-                      </div>
-
-                      <div className="ss-home-field">
-                        <label htmlFor="reg-pass">
-                          PASSWORD <span className="req">*</span>
-                        </label>
-                        <input
-                          id="reg-pass"
-                          className="ss-home-input"
-                          type="password"
-                          required
-                          minLength={6}
-                          placeholder="Min 6 characters"
-                          value={regForm.password}
-                          onChange={(e) =>
-                            setRegForm({ ...regForm, password: e.target.value })
-                          }
-                        />
-                      </div>
-                    </div>
-
-                    <div className="ss-home-field">
-                      <label htmlFor="reg-address">
-                        DELIVERY Address (For GIFT) <span className="req">*</span>
-                      </label>
-                      <textarea
-                        id="reg-address"
-                        className="ss-home-input"
-                        rows={2}
-                        required
-                        placeholder="Complete postal address with city, state & PIN code"
-                        value={regForm.deliveryAddress}
-                        onChange={(e) =>
-                          setRegForm({
-                            ...regForm,
-                            deliveryAddress: e.target.value
-                          })
-                        }
-                      />
-                    </div>
-
-                    <div className="ss-home-field">
-                      <label htmlFor="reg-wishlist">
-                        Wishlist within budget (optional — favorite colors,
-                        authors, shirt size, etc.)
-                        <span className="field-note">{settings.budgetNote}</span>
-                      </label>
-                      <textarea
-                        id="reg-wishlist"
-                        className="ss-home-input"
-                        rows={2}
-                        placeholder="Optional gift ideas, favorite colors, authors, shirt size..."
-                        value={regForm.wishlist}
-                        onChange={(e) =>
-                          setRegForm({ ...regForm, wishlist: e.target.value })
-                        }
-                      />
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={authBusy}
-                      className="ss-home-submit-btn"
-                    >
-                      {authBusy
-                        ? 'Creating Account...'
-                        : 'Complete Registration'}
-                    </button>
-                  </form>
+                  <RegistrationFormFields
+                    budgetNote={settings.budgetNote}
+                    registrationOpen={settings.registrationOpen}
+                    onRegistered={(newUser) => {
+                      setUser(newUser);
+                      syncProfileForm(newUser);
+                      setView('overview');
+                      playFestiveSound('bell', soundEnabled);
+                      notify(`Welcome, ${getFirstName(newUser.name)}!`);
+                    }}
+                    onSwitchToLogin={() => {
+                      setAuthTab('login');
+                      setAuthError(null);
+                    }}
+                  />
                 ) : (
                   <form onSubmit={handleLogin} className="form-stack">
                     <div className="ss-home-form-head">

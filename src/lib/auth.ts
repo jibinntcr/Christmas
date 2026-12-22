@@ -5,6 +5,10 @@ import { findUserById, type UserRecord } from './models';
 
 export const SESSION_COOKIE_NAME = 'christmas_connect_session';
 
+// Precomputed bcrypt hash used for constant-time dummy verification when a user record does not exist
+const DUMMY_PASSWORD_HASH =
+  '$2b$10$CwTycUXWue0Thq9StjUM0uJ8p9rF6G8O8rQvP5q1C4tH5e6sL2y2a';
+
 function getJwtSecret(): Uint8Array {
   const secret =
     process.env.AUTH_SECRET?.trim() ||
@@ -30,14 +34,15 @@ export async function verifyPassword(
   return bcrypt.compare(plain, hash);
 }
 
-export function isAdminEmail(email: string): boolean {
-  const raw = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  if (!raw) return false;
-  return raw
-    .split(',')
-    .map((e) => e.trim())
-    .filter(Boolean)
-    .includes(email.trim().toLowerCase());
+export async function verifyPasswordConstantTime(
+  plain: string,
+  hash: string | null | undefined
+): Promise<boolean> {
+  if (!hash) {
+    await bcrypt.compare(plain, DUMMY_PASSWORD_HASH);
+    return false;
+  }
+  return bcrypt.compare(plain, hash);
 }
 
 export async function createSessionToken(payload: {
@@ -76,9 +81,12 @@ export async function getSessionUser(): Promise<UserRecord | null> {
 
     const { payload } = await jwtVerify(token, getJwtSecret());
     const userId = typeof payload.userId === 'string' ? payload.userId : null;
+    const tokenRole = payload.role;
     if (!userId) return null;
 
-    return await findUserById(userId);
+    const user = await findUserById(userId);
+    if (!user || user.role !== tokenRole) return null;
+    return user;
   } catch {
     return null;
   }
