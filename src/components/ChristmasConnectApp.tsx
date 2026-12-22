@@ -9,6 +9,7 @@ import {
   type RevealedFriendDetails
 } from '@/components/CinematicRevealOverlay';
 import { GreetingCardStudio } from '@/components/GreetingCardStudio';
+import { AboutSection } from '@/components/AboutSection';
 import { playFestiveSound } from '@/lib/festiveAudio';
 
 export interface UserProfile {
@@ -180,77 +181,6 @@ export function SecretSantaGiftLogo() {
           </linearGradient>
         </defs>
       </svg>
-    </div>
-  );
-}
-
-function AboutSection({
-  isLoggedIn,
-  onNavigateStart
-}: {
-  isLoggedIn: boolean;
-  onNavigateStart: () => void;
-}) {
-  return (
-    <div className="about-container">
-      <section className="about-story-card">
-        <span className="small-title">About the Celebration</span>
-        <h1>Bringing Colleagues Together Across Cities</h1>
-        <p>
-          Secret Santa 2026 is an annual community gift exchange built around
-          friendship, gratitude, and the simple joy of surprising someone you work
-          alongside—even when separated by hundreds of kilometres.
-        </p>
-        <p>
-          What started as a small festive idea has grown steadily, and we are
-          delighted to be celebrating our <strong>third consecutive year</strong>{' '}
-          of connecting wonderful people across different cities in India through
-          thoughtful year-end surprises.
-        </p>
-
-        <div className="tradition-highlight">
-          <strong>Inclusive &amp; Effortless:</strong> Designed for everyone to
-          enjoy comfortably—minimal signup, optional light-hearted festive games,
-          and a completely confidential one-to-one draw.
-        </div>
-
-        <div style={{ marginTop: 22 }}>
-          <button type="button" onClick={onNavigateStart} className="primary">
-            {isLoggedIn ? 'Go to My Dashboard →' : 'Join Secret Santa 2026 →'}
-          </button>
-        </div>
-      </section>
-
-      <div className="about-steps-grid">
-        <div className="about-step-card">
-          <span className="about-step-num">01</span>
-          <h3>Quick Registration</h3>
-          <p>
-            Sign up in under a minute with your name, email, delivery address for
-            receiving your gift, and optional wishlist hints.
-          </p>
-        </div>
-
-        <div className="about-step-card">
-          <span className="about-step-num">02</span>
-          <h3>Confidential 1-to-1 Match</h3>
-          <p>
-            Once everyone has joined, the server generates a permanent one-to-one
-            draw with zero self-matches. Your delivery details are shown only to
-            your Secret Santa.
-          </p>
-        </div>
-
-        <div className="about-step-card">
-          <span className="about-step-num">03</span>
-          <h3>Unwrap &amp; Celebrate</h3>
-          <p>
-            Enjoy an optional 10-second festive activity—or skip straight to the
-            reveal—then send a thoughtful gift and download a keepsake greeting
-            card.
-          </p>
-        </div>
-      </div>
     </div>
   );
 }
@@ -888,10 +818,15 @@ export function ChristmasConnectApp({
            ================================================================ */}
         {!user && publicPage === 'about' ? (
           <AboutSection
-            isLoggedIn={false}
-            onNavigateStart={() => {
+            reducedMotion={reducedMotion}
+            onJoinCelebration={() => {
               setPublicPage('home');
               setAuthTab('register');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onBackToHome={() => {
+              setPublicPage('home');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           />
         ) : null}
@@ -1816,8 +1751,15 @@ export function ChristmasConnectApp({
            ================================================================ */}
         {user && view === 'about' ? (
           <AboutSection
-            isLoggedIn={true}
-            onNavigateStart={() => setView('overview')}
+            reducedMotion={reducedMotion}
+            onJoinCelebration={() => {
+              setView('overview');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onBackToHome={() => {
+              setView('overview');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
           />
         ) : null}
       </main>
