@@ -34,12 +34,14 @@ export function SimpleMathCaptcha({
   );
   const [answer, setAnswer] = useState('');
   const [loading, setLoading] = useState(!hasInitial);
+  const [loadError, setLoadError] = useState(false);
 
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
   const loadChallenge = useCallback(async () => {
     setLoading(true);
+    setLoadError(false);
     setAnswer('');
     onChangeRef.current({ token: '', answer: '', loading: true });
 
@@ -54,9 +56,11 @@ export function SimpleMathCaptcha({
         nextToken = String(data.challengeToken);
         setQuestion(nextQuestion);
         setToken(nextToken);
+      } else {
+        setLoadError(true);
       }
     } catch {
-      // ignore transient error
+      setLoadError(true);
     } finally {
       setLoading(false);
       onChangeRef.current({
@@ -90,12 +94,16 @@ export function SimpleMathCaptcha({
   return (
     <div className="ss-home-field">
       <label htmlFor={`${idPrefix}-captcha`}>
-        Quick Security Check <span className="req">*</span>
+        Quick security check <span className="req">*</span>
       </label>
 
       <div className="ss-reg-captcha-bar">
         <div className="ss-reg-math-pill" aria-live="polite">
-          {loading || !question ? 'Loading...' : `What is ${question} ?`}
+          {loading
+            ? 'Loading...'
+            : loadError || !question
+              ? 'Tap retry →'
+              : `What is ${question} ?`}
         </div>
 
         <input
@@ -104,8 +112,8 @@ export function SimpleMathCaptcha({
           inputMode="numeric"
           pattern="[0-9]*"
           required
-          disabled={disabled || loading || !question}
-          placeholder="Enter answer"
+          disabled={disabled || loading || loadError || !question}
+          placeholder={loadError ? 'Refresh question' : 'Enter answer'}
           aria-label="Quick security check answer"
           className="ss-home-input ss-reg-math-input"
           value={answer}
@@ -118,11 +126,11 @@ export function SimpleMathCaptcha({
           disabled={loading || disabled}
           className="ss-reg-refresh-btn"
           title="Get a new question"
-          aria-label="Get a new security check question"
+          aria-label="Refresh security check question"
         >
           <svg
-            width="16"
-            height="16"
+            width="17"
+            height="17"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -136,6 +144,12 @@ export function SimpleMathCaptcha({
           </svg>
         </button>
       </div>
+
+      {loadError ? (
+        <span className="ss-inline-field-err" role="alert">
+          Could not load the security question. Tap the refresh button to retry.
+        </span>
+      ) : null}
     </div>
   );
 }

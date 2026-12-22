@@ -20,11 +20,11 @@ export const minimalRegisterSchema = z
       .max(254),
     password: z
       .string()
-      .min(6, 'Password must be at least 6 characters.')
+      .min(8, 'Password must be at least 8 characters.')
       .max(128),
     confirmPassword: z
       .string()
-      .min(6, 'Please confirm your password.')
+      .min(8, 'Please confirm your password (at least 8 characters).')
       .max(128),
     deliveryAddress: cleanText(600).pipe(
       z.string().min(5, 'Please enter your delivery address for the gift.')
@@ -52,7 +52,7 @@ export const memberLoginSchema = z.object({
     .string()
     .trim()
     .toLowerCase()
-    .email('Please enter your registered Mail ID.')
+    .email('Please enter your official email address.')
     .max(254),
   password: z.string().min(1, 'Please enter your password.').max(128),
   challengeToken: z
@@ -83,7 +83,7 @@ export const adminCreateParticipantSchema = z.object({
     .max(254),
   password: z
     .string()
-    .min(6, 'Temporary password must be at least 6 characters.')
+    .min(8, 'Temporary password must be at least 8 characters.')
     .max(128)
     .optional()
     .default('SecretSanta@2026'),

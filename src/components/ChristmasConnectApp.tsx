@@ -203,8 +203,8 @@ function InvitationSideCard() {
       <div className="ss-home-journey-media">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/about/step-2-discover.jpg"
-          alt="Burgundy wax-sealed envelope beside a ribbon-wrapped festive gift"
+          src="/about/confidential-envelope.webp"
+          alt="Deep burgundy envelope sealed with a metallic champagne-gold wax stamp"
           loading="lazy"
         />
         <span className="ss-home-journey-badge">Confidential Gift Exchange</span>
@@ -212,7 +212,7 @@ function InvitationSideCard() {
       <div className="ss-home-journey-body">
         <h3>One Secret Friend. One Thoughtful Surprise.</h3>
         <p className="ss-home-journey-lead">
-          Different cities, wonderful people, and one warm festive gift exchange.
+          A warm, private gift exchange connecting colleagues across cities.
         </p>
 
         <div className="ss-home-journey-steps">
@@ -221,8 +221,8 @@ function InvitationSideCard() {
             <div>
               <strong>Across India</strong>
               <p>
-                Connect with a colleague from another city and brighten their
-                season with a thoughtful surprise.
+                Match one-to-one with a colleague from another city and brighten
+                their season with a thoughtful gift.
               </p>
             </div>
           </div>
@@ -239,7 +239,7 @@ function InvitationSideCard() {
           <div className="ss-home-j-step">
             <span className="ss-home-j-num">03</span>
             <div>
-              <strong>1-Minute Minimal Signup</strong>
+              <strong>Quick 1-Minute Signup</strong>
               <p>
                 Share your essentials first—upload a photo and extra preferences
                 anytime in My Profile.
@@ -255,11 +255,17 @@ function InvitationSideCard() {
 export function ChristmasConnectApp({
   initialUser,
   initialSettings,
-  initialChallenge = null
+  initialChallenge = null,
+  initialPublicPage = 'home',
+  initialAuthTab = 'register',
+  initialView = 'overview'
 }: {
   initialUser: UserProfile | null;
   initialSettings: EventSettingsData;
   initialChallenge?: MathChallengeData | null;
+  initialPublicPage?: 'home' | 'about';
+  initialAuthTab?: 'register' | 'login';
+  initialView?: 'overview' | 'games' | 'profile' | 'about';
 }) {
   const [user, setUser] = useState<UserProfile | null>(initialUser);
   const [settings, setSettings] = useState<EventSettingsData>(initialSettings);
@@ -268,42 +274,72 @@ export function ChristmasConnectApp({
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
+  // Logged-in views: 'overview' | 'games' | 'profile' | 'about'
+  const [view, setView] = useState<'overview' | 'games' | 'profile' | 'about'>(
+    initialView
+  );
+  // Logged-out views: 'home' | 'about'
+  const [publicPage, setPublicPage] = useState<'home' | 'about'>(
+    initialPublicPage
+  );
+  const [authTab, setAuthTab] = useState<'register' | 'login'>(initialAuthTab);
+
+  const pushRouteState = useCallback((nextPath: string) => {
+    if (typeof window === 'undefined') return;
+    const current = `${window.location.pathname}${window.location.search}`;
+    if (current !== nextPath) {
+      window.history.pushState(null, '', nextPath);
+    }
+  }, []);
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (mq.matches) setReducedMotion(true);
+    const onMqChange = (ev: MediaQueryListEvent) => {
+      setReducedMotion(ev.matches);
+    };
+    mq.addEventListener?.('change', onMqChange);
 
-    const params = new URLSearchParams(window.location.search);
-    const tabParam = params.get('tab');
-    const pageParam = params.get('page');
-    if (pageParam === 'about') {
-      setPublicPage('about');
-    } else if (tabParam === 'login') {
-      setPublicPage('home');
-      setAuthTab('login');
-      setTimeout(() => {
-        document
-          .getElementById('celebration-auth-card')
-          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 80);
-    } else if (tabParam === 'register') {
-      setPublicPage('home');
-      setAuthTab('register');
-    }
-  }, []);
+    const syncFromLocation = () => {
+      const { pathname, search } = window.location;
+      const params = new URLSearchParams(search);
+      const tabParam = params.get('tab');
+      const pageParam = params.get('page');
+      const viewParam = params.get('view');
 
-  // Logged-in views: 'overview' | 'games' | 'profile' | 'about'
-  const [view, setView] = useState<'overview' | 'games' | 'profile' | 'about'>(
-    'overview'
-  );
-  // Logged-out views: 'home' | 'about'
-  const [publicPage, setPublicPage] = useState<'home' | 'about'>('home');
-  const [authTab, setAuthTab] = useState<'register' | 'login'>('register');
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      if (pathname === '/about' || pageParam === 'about') {
+        setPublicPage('about');
+        if (user) setView('about');
+        return;
+      }
+
+      setPublicPage('home');
+      if (user) {
+        if (viewParam === 'games') setView('games');
+        else if (viewParam === 'profile') setView('profile');
+        else setView('overview');
+      } else if (tabParam === 'login') {
+        setAuthTab('login');
+      } else {
+        setAuthTab('register');
+      }
+    };
+
+    syncFromLocation();
+    window.addEventListener('popstate', syncFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncFromLocation);
+      mq.removeEventListener?.('change', onMqChange);
+    };
+  }, [user]);
+
   const [homeResetKey, setHomeResetKey] = useState(0);
 
   const [authBusy, setAuthBusy] = useState(false);
+  const loginSubmittingRef = useRef(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [showForgotHelp, setShowForgotHelp] = useState(false);
 
   const [loginForm, setLoginForm] = useState({
     email: '',
@@ -391,6 +427,7 @@ export function ChristmasConnectApp({
   /* ---------------- AUTH HANDLERS ---------------- */
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loginSubmittingRef.current || authBusy) return;
     setAuthError(null);
 
     if (!loginCaptcha.token || !loginCaptcha.answer.trim()) {
@@ -398,6 +435,7 @@ export function ChristmasConnectApp({
       return;
     }
 
+    loginSubmittingRef.current = true;
     setAuthBusy(true);
     try {
       const res = await fetch('/api/auth/login', {
@@ -412,7 +450,9 @@ export function ChristmasConnectApp({
       });
       const data = await res.json();
       if (!res.ok) {
-        setAuthError(data.error || 'Invalid Mail ID or password.');
+        setAuthError(
+          data.error || 'Invalid official email address or password.'
+        );
         setLoginCaptchaKey((k) => k + 1);
       } else {
         const meRes = await fetch('/api/me', { cache: 'no-store' });
@@ -421,13 +461,17 @@ export function ChristmasConnectApp({
         setUser(data.user);
         syncProfileForm(data.user);
         setView('overview');
+        pushRouteState('/');
         playFestiveSound('bell', soundEnabled);
         notify(`Welcome back, ${getFirstName(data.user.name)}!`);
       }
     } catch {
-      setAuthError('Network error. Please try again.');
+      setAuthError(
+        'Network connection interrupted. Your email is preserved—please try again.'
+      );
       setLoginCaptchaKey((k) => k + 1);
     } finally {
+      loginSubmittingRef.current = false;
       setAuthBusy(false);
     }
   };
@@ -440,6 +484,7 @@ export function ChristmasConnectApp({
     setGreetingStudioOpen(false);
     setView('overview');
     setPublicPage('home');
+    pushRouteState('/');
     notify('Signed out safely.');
   };
 
@@ -590,28 +635,30 @@ export function ChristmasConnectApp({
           setView('overview');
           setPublicPage('home');
           setAuthTab('register');
-          setMobileMenuOpen(false);
           setRevealOverlayOpen(false);
           setGreetingStudioOpen(false);
           setHomeResetKey((k) => k + 1);
+          pushRouteState('/');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onNavigateHome={() => {
           setPublicPage('home');
           setAuthTab('register');
           setAuthError(null);
+          pushRouteState('/');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onNavigateAbout={() => {
           if (user) setView('about');
           else setPublicPage('about');
+          pushRouteState('/about');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onNavigateLogin={() => {
           setPublicPage('home');
           setAuthTab('login');
-          setLoginForm({ email: '', password: '' });
           setAuthError(null);
+          pushRouteState('/?tab=login');
           setTimeout(() => {
             document
               .getElementById('celebration-auth-card')
@@ -622,6 +669,7 @@ export function ChristmasConnectApp({
           setPublicPage('home');
           setAuthTab('register');
           setAuthError(null);
+          pushRouteState('/');
           setTimeout(() => {
             document
               .getElementById('celebration-auth-card')
@@ -630,15 +678,18 @@ export function ChristmasConnectApp({
         }}
         onNavigateDashboard={() => {
           setView('overview');
+          pushRouteState('/');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onNavigateGames={() => {
           setHomeResetKey((k) => k + 1);
           setView('games');
+          pushRouteState('/?view=games');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onNavigateProfile={() => {
           setView('profile');
+          pushRouteState('/?view=profile');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onTriggerSurprise={() => {
@@ -663,10 +714,16 @@ export function ChristmasConnectApp({
             onJoinCelebration={() => {
               setPublicPage('home');
               setAuthTab('register');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              pushRouteState('/');
+              setTimeout(() => {
+                document
+                  .getElementById('celebration-auth-card')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }, 50);
             }}
             onBackToHome={() => {
               setPublicPage('home');
+              pushRouteState('/');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           />
@@ -677,7 +734,7 @@ export function ChristmasConnectApp({
            ================================================================ */}
         {!user && publicPage === 'home' ? (
           <div className="ss-home-wrapper">
-            {/* 1. LUXURY EDITORIAL HOME HERO (MATCHING ABOUT PAGE) */}
+            {/* 1. LUXURY EDITORIAL HOME HERO */}
             <section className="ss-home-hero">
               <div className="ss-home-hero-glow" aria-hidden="true" />
 
@@ -686,7 +743,7 @@ export function ChristmasConnectApp({
                   <div className="ss-home-eyebrow-row">
                     <span className="ss-home-gold-rule" aria-hidden="true" />
                     <span className="ss-home-eyebrow">
-                      Annual Colleague Gift Exchange
+                      Colleague Gift Exchange
                     </span>
                   </div>
 
@@ -695,9 +752,9 @@ export function ChristmasConnectApp({
                     Different Cities. Wonderful People. One Festive Surprise.
                   </p>
                   <p className="ss-home-desc">
-                    Celebrate friendship, share a thoughtful gift, and discover
-                    your Secret Santa friend across cities. Sign up in a minute
-                    and unwrap your confidential one-to-one match.
+                    This festive season, let a thoughtful surprise bring us a
+                    little closer. Discover the joy of giving and create another
+                    memorable moment with your colleagues.
                   </p>
 
                   <div className="ss-home-hero-actions">
@@ -707,6 +764,7 @@ export function ChristmasConnectApp({
                       onClick={() => {
                         setAuthTab('register');
                         setAuthError(null);
+                        pushRouteState('/');
                         document
                           .getElementById('celebration-auth-card')
                           ?.scrollIntoView({
@@ -732,11 +790,21 @@ export function ChristmasConnectApp({
                       type="button"
                       className="ss-home-btn-glass"
                       onClick={() => {
-                        setPublicPage('about');
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        setAuthTab('login');
+                        setAuthError(null);
+                        pushRouteState('/?tab=login');
+                        document
+                          .getElementById('celebration-auth-card')
+                          ?.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                          });
+                        setTimeout(() => {
+                          document.getElementById('login-email')?.focus();
+                        }, 320);
                       }}
                     >
-                      About the Celebration
+                      Member Login
                     </button>
                   </div>
                 </div>
@@ -745,8 +813,8 @@ export function ChristmasConnectApp({
                   <div className="ss-home-hero-frame">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src="/about/gift-wrapped.jpg"
-                      alt="Wrapped festive presents in deep forest green, burgundy, and warm ivory"
+                      src="/about/hero-gifts.webp"
+                      alt="Festive presents wrapped in deep emerald, rich burgundy, and warm ivory with champagne-gold satin bows"
                       loading="eager"
                     />
                     <div className="ss-home-hero-caption">
@@ -784,6 +852,7 @@ export function ChristmasConnectApp({
                     onClick={() => {
                       setAuthTab('register');
                       setAuthError(null);
+                      pushRouteState('/');
                     }}
                     className={`ss-home-auth-tab ${
                       authTab === 'register' ? 'is-active' : ''
@@ -797,8 +866,8 @@ export function ChristmasConnectApp({
                     aria-selected={authTab === 'login'}
                     onClick={() => {
                       setAuthTab('login');
-                      setLoginForm({ email: '', password: '' });
                       setAuthError(null);
+                      pushRouteState('/?tab=login');
                     }}
                     className={`ss-home-auth-tab ${
                       authTab === 'login' ? 'is-active' : ''
@@ -823,32 +892,36 @@ export function ChristmasConnectApp({
                       setUser(newUser);
                       syncProfileForm(newUser);
                       setView('overview');
+                      pushRouteState('/');
                       playFestiveSound('bell', soundEnabled);
                       notify(`Welcome, ${getFirstName(newUser.name)}!`);
                     }}
                     onSwitchToLogin={() => {
                       setAuthTab('login');
                       setAuthError(null);
+                      pushRouteState('/?tab=login');
                     }}
                   />
                 ) : (
                   <form onSubmit={handleLogin} className="ss-clean-form">
                     <div className="ss-home-form-head">
-                      <h2>Member Sign In</h2>
+                      <h2>Welcome Back</h2>
                       <p>
-                        Sign in to view your dashboard, update your gift
-                        profile, or unwrap your Secret Santa match.
+                        Your festive surprise awaits. Sign in to view your
+                        dashboard, update your gift profile, or unwrap your
+                        match.
                       </p>
                     </div>
 
                     <div className="ss-home-field">
                       <label htmlFor="login-email">
-                        Official Mail ID <span className="req">*</span>
+                        Official email address <span className="req">*</span>
                       </label>
                       <input
                         id="login-email"
                         className="ss-home-input"
                         type="email"
+                        inputMode="email"
                         required
                         autoComplete="email"
                         placeholder="name@organization.org"
@@ -866,27 +939,67 @@ export function ChristmasConnectApp({
                         </label>
                         <button
                           type="button"
+                          onClick={() => setShowForgotHelp((v) => !v)}
+                          aria-expanded={showForgotHelp}
+                          aria-controls="login-recovery-panel"
+                          className="ss-forgot-link-btn"
+                        >
+                          Forgot password?
+                        </button>
+                      </div>
+                      <div className="ss-pass-input-wrap">
+                        <input
+                          id="login-pass"
+                          className="ss-home-input ss-has-pass-toggle"
+                          type={showLoginPassword ? 'text' : 'password'}
+                          required
+                          autoComplete="current-password"
+                          placeholder="Enter your password"
+                          value={loginForm.password}
+                          onChange={(e) =>
+                            setLoginForm({
+                              ...loginForm,
+                              password: e.target.value
+                            })
+                          }
+                        />
+                        <button
+                          type="button"
                           onClick={() => setShowLoginPassword((v) => !v)}
-                          className="ss-reg-peek-btn"
+                          aria-pressed={showLoginPassword}
+                          aria-label={
+                            showLoginPassword
+                              ? 'Hide password'
+                              : 'Show password'
+                          }
+                          className="ss-pass-toggle-btn"
                         >
                           {showLoginPassword ? 'Hide' : 'Show'}
                         </button>
                       </div>
-                      <input
-                        id="login-pass"
-                        className="ss-home-input"
-                        type={showLoginPassword ? 'text' : 'password'}
-                        required
-                        autoComplete="current-password"
-                        placeholder="Enter your password"
-                        value={loginForm.password}
-                        onChange={(e) =>
-                          setLoginForm({
-                            ...loginForm,
-                            password: e.target.value
-                          })
-                        }
-                      />
+
+                      {showForgotHelp ? (
+                        <div
+                          id="login-recovery-panel"
+                          className="ss-recovery-box"
+                          role="region"
+                          aria-label="Password recovery assistance"
+                        >
+                          <strong>Verified Password Reset</strong>
+                          <p>
+                            To protect accounts from unauthorized resets, the
+                            event organiser verifies your identity and issues a
+                            fresh temporary password directly.
+                          </p>
+                          <div className="ss-recovery-contacts">
+                            <a href="mailto:yvk.ravikumar@pilani.bits-pilani.ac.in?subject=Secret%20Santa%202026%20Password%20Reset%20Request">
+                              Email Dr. Y V K Ravikumar
+                            </a>
+                            <span aria-hidden="true">·</span>
+                            <a href="tel:+919490233116">+91 94902 33116</a>
+                          </div>
+                        </div>
+                      ) : null}
                     </div>
 
                     <SimpleMathCaptcha
@@ -925,6 +1038,7 @@ export function ChristmasConnectApp({
                     type="button"
                     onClick={() => {
                       setPublicPage('about');
+                      pushRouteState('/about');
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
                     className="ss-home-callout-link"
@@ -944,8 +1058,8 @@ export function ChristmasConnectApp({
                 <div className="ss-home-highlight-photo">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/about/step-1-join.jpg"
-                    alt="Festive invitation card beside a forest green gift box"
+                    src="/about/invitation-card.webp"
+                    alt="Warm ivory gold-bordered invitation card beside a champagne satin ribbon and brushed gold pen on cream marble"
                     loading="lazy"
                   />
                 </div>
@@ -962,8 +1076,8 @@ export function ChristmasConnectApp({
                 <div className="ss-home-highlight-photo">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/about/gift-hampers.jpg"
-                    alt="Woven festive gift hamper tied with burgundy and champagne gold ribbon"
+                    src="/about/gift-hampers.webp"
+                    alt="Woven festive hamper with emerald tea tins, shortbread biscuits, honey jar, and burgundy velvet ribbon"
                     loading="lazy"
                   />
                 </div>
@@ -980,8 +1094,8 @@ export function ChristmasConnectApp({
                 <div className="ss-home-highlight-photo">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/about/step-4-surprise.jpg"
-                    alt="Wrapped emerald and burgundy presents under warm golden lights"
+                    src="/about/magical-reveal-box.webp"
+                    alt="Opened emerald gift box emitting warm golden light and soft sparkles beside a satin ribbon spool"
                     loading="lazy"
                   />
                 </div>
@@ -989,7 +1103,7 @@ export function ChristmasConnectApp({
                   <h3>Memorable Gift Reveal</h3>
                   <p>
                     Enjoy light-hearted festive activities or skip straight to
-                    the cinematic reveal and keepsake greeting card studio.
+                    the gift reveal and keepsake greeting card studio.
                   </p>
                 </div>
               </article>
@@ -1022,21 +1136,47 @@ export function ChristmasConnectApp({
               </div>
 
               <div className="dash-welcome-actions">
+                <div
+                  className="ss-dash-pref-pills"
+                  role="group"
+                  aria-label="Sound and motion preferences"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setSoundEnabled((s) => !s)}
+                    aria-pressed={soundEnabled}
+                    className="ss-dash-pref-btn"
+                  >
+                    {soundEnabled ? 'Sound: On' : 'Sound: Off'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReducedMotion((m) => !m)}
+                    aria-pressed={reducedMotion}
+                    className="ss-dash-pref-btn"
+                  >
+                    {reducedMotion ? 'Motion: Reduced' : 'Motion: Standard'}
+                  </button>
+                </div>
+
                 {user.hasRevealedFriend ? (
                   <button
                     type="button"
                     onClick={() => setGreetingStudioOpen(true)}
                     className="gold-cta-btn"
                   >
-                    💌 Create Greeting Card
+                    Create Greeting Card
                   </button>
                 ) : (
                   <button
                     type="button"
-                    onClick={() => setView('games')}
+                    onClick={() => {
+                      setView('games');
+                      pushRouteState('/?view=games');
+                    }}
                     className="gold-cta-btn"
                   >
-                    🎁 Discover My Friend
+                    Discover My Friend
                   </button>
                 )}
               </div>
@@ -1518,13 +1658,14 @@ export function ChristmasConnectApp({
 
                 <div className="ss-home-field">
                   <label htmlFor="prof-addr">
-                    Delivery Address (for Gift) <span className="req">*</span>
+                    Delivery address (for gift) <span className="req">*</span>
                   </label>
                   <textarea
                     id="prof-addr"
                     className="ss-home-input"
                     rows={2}
                     required
+                    aria-describedby="prof-addr-privacy"
                     value={profileForm.deliveryAddress}
                     onChange={(e) =>
                       setProfileForm({
@@ -1533,6 +1674,13 @@ export function ChristmasConnectApp({
                       })
                     }
                   />
+                  <span id="prof-addr-privacy" className="ss-privacy-note">
+                    <span>
+                      Shared privately only with your one assigned Secret Santa
+                      after matching (and the organiser for coordination)—never
+                      shown publicly.
+                    </span>
+                  </span>
                 </div>
 
                 <div className="ss-home-field">
@@ -1699,10 +1847,12 @@ export function ChristmasConnectApp({
             reducedMotion={reducedMotion}
             onJoinCelebration={() => {
               setView('overview');
+              pushRouteState('/');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             onBackToHome={() => {
               setView('overview');
+              pushRouteState('/');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           />
@@ -1714,17 +1864,20 @@ export function ChristmasConnectApp({
         onNavigateHome={() => {
           setPublicPage('home');
           setAuthTab('register');
+          pushRouteState('/');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onNavigateAbout={() => {
           if (user) setView('about');
           else setPublicPage('about');
+          pushRouteState('/about');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onNavigateJoin={() => {
           setPublicPage('home');
           setAuthTab('register');
           setAuthError(null);
+          pushRouteState('/');
           setTimeout(() => {
             document
               .getElementById('celebration-auth-card')
@@ -1734,8 +1887,8 @@ export function ChristmasConnectApp({
         onNavigateLogin={() => {
           setPublicPage('home');
           setAuthTab('login');
-          setLoginForm({ email: '', password: '' });
           setAuthError(null);
+          pushRouteState('/?tab=login');
           setTimeout(() => {
             document
               .getElementById('celebration-auth-card')
@@ -1744,15 +1897,18 @@ export function ChristmasConnectApp({
         }}
         onNavigateDashboard={() => {
           setView('overview');
+          pushRouteState('/');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onNavigateGames={() => {
           setHomeResetKey((k) => k + 1);
           setView('games');
+          pushRouteState('/?view=games');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onNavigateProfile={() => {
           setView('profile');
+          pushRouteState('/?view=profile');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
       />

@@ -2721,13 +2721,13 @@ footer {
   color: var(--ab-ink);
 }
 
-/* Smooth Section Entrance Animation */
+/* Smooth Section Entrance Animation (Never Blanks Visible Content) */
 .ss-about-reveal {
-  opacity: 0;
-  transform: translateY(18px);
+  opacity: 0.96;
+  transform: translateY(8px);
   transition:
-    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ss-about-reveal.is-visible {
@@ -6927,91 +6927,27 @@ footer.lux-ftr-outer {
   font-weight: 700;
 }
 
-/* 2. Calm, High-Contrast Inline 2026 -> 2027 Counter Pill (No Flashy Bounce) */
+/* 2. Unified Static 2026 Brand Pill (Consistent Secret Santa 2026 Identity) */
 .lux-year-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 4px 10px;
   border-radius: 9px;
-  border: 1px solid rgba(212, 175, 55, 0.78);
-  box-shadow: 0 2px 6px rgba(9, 43, 35, 0.16);
-  animation: luxYearCalmColor 4.6s ease-in-out infinite;
+  background: #0b3026;
+  border: 1px solid #d6b570;
+  box-shadow: 0 2px 6px rgba(9, 43, 35, 0.14);
+  animation: none;
 }
 
 .lux-year-digits {
   font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif !important;
-  font-size: clamp(14.5px, 1.45vw, 17px);
+  font-size: clamp(14.5px, 1.45vw, 16.5px);
   font-weight: 800;
   letter-spacing: 0.02em;
   line-height: 1;
-  color: #fff6d6;
+  color: #f8e7bb;
   text-shadow: none;
-}
-
-.lux-year-drum-digit.digit-6 {
-  color: #fff3c4;
-  animation: luxCalmRoll6 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-.lux-year-drum-digit.digit-7 {
-  color: #ffffff;
-  text-shadow: none;
-  animation: luxCalmRoll7 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-@keyframes luxYearCalmColor {
-  0%,
-  40% {
-    background: #10382c;
-    border-color: #d4af37;
-    transform: none;
-  }
-  50%,
-  88% {
-    background: #731e2f;
-    border-color: #e8c77b;
-    transform: none;
-  }
-  98%,
-  100% {
-    background: #10382c;
-    border-color: #d4af37;
-    transform: none;
-  }
-}
-
-@keyframes luxCalmRoll6 {
-  0%,
-  40% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  49%,
-  88% {
-    opacity: 0;
-    transform: translateY(-110%);
-  }
-  98%,
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes luxCalmRoll7 {
-  0%,
-  40% {
-    opacity: 0;
-    transform: translateY(110%);
-  }
-  49%,
-  88% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  98%,
-  100% {
-    opacity: 0;
-    transform: translateY(-110%);
-  }
 }
 
 /* 3. Unboxed Single-Axis Forms (Zero Double-Box Clutter) */
@@ -7101,6 +7037,214 @@ footer.lux-ftr-outer {
 textarea.ss-home-input {
   resize: vertical;
   min-height: 76px;
+}
+
+/* Accessible Inline Password Show/Hide Control (>= 36px Target) */
+.ss-pass-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ss-has-pass-toggle {
+  padding-right: 74px !important;
+}
+
+.ss-pass-toggle-btn {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-height: 36px;
+  min-width: 58px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid #d4cab7;
+  background: #ffffff;
+  color: #0b3026;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.ss-pass-toggle-btn:hover {
+  background: #f3ede0;
+  border-color: #b59d6d;
+}
+
+.ss-inline-field-err {
+  display: block;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #8b263b;
+}
+
+/* Delivery Address Inline Privacy Explanation */
+.ss-privacy-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 2px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #f4efe4;
+  border: 1px solid rgba(180, 146, 84, 0.32);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #2c4238;
+}
+
+.ss-privacy-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #0b3026;
+}
+
+/* Forgot Password Link & Verified Recovery Panel */
+.ss-forgot-link-btn {
+  min-height: 32px;
+  padding: 4px 8px;
+  margin: -4px -8px -4px 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #741f37;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(116, 31, 55, 0.45);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.ss-forgot-link-btn:hover {
+  background: rgba(116, 31, 55, 0.06);
+  color: #551427;
+}
+
+.ss-recovery-box {
+  margin-top: 6px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: #fbf7ed;
+  border: 1px solid rgba(198, 158, 78, 0.48);
+  font-family: var(--font-sans), sans-serif;
+  display: grid;
+  gap: 5px;
+}
+
+.ss-recovery-box strong {
+  font-size: 13.5px;
+  color: #0b3026;
+}
+
+.ss-recovery-box p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.52;
+  color: #3d5047;
+}
+
+.ss-recovery-contacts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ss-recovery-contacts a {
+  color: #0b3026;
+  text-decoration: underline;
+  text-decoration-color: #d6b570;
+  text-underline-offset: 3px;
+}
+
+/* Dashboard Sound & Motion Controls (Silent Default) */
+.ss-dash-pref-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ss-dash-pref-btn {
+  min-height: 38px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(230, 201, 139, 0.45);
+  background: rgba(255, 255, 255, 0.11);
+  color: #fbf8f1;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ss-dash-pref-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* Cinematic Reveal Immediate Skip Button */
+.cinematic-skip-btn {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(239, 215, 163, 0.48);
+  background: rgba(12, 38, 29, 0.65);
+  color: #f8e7bb;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cinematic-skip-btn:hover {
+  background: rgba(12, 38, 29, 0.88);
+  border-color: #efd7a3;
+}
+
+/* Accessible Keyboard Focus Visibility (WCAG 2.2 AA) */
+button:focus-visible,
+a:focus-visible,
+[role='tab']:focus-visible {
+  outline: 2.5px solid #d6b570;
+  outline-offset: 2px;
+}
+
+.ss-auth-card button:focus-visible,
+.ss-home-auth-card button:focus-visible,
+.ss-home-auth-card a:focus-visible {
+  outline: 2.5px solid #0b3026;
+  outline-offset: 2px;
+}
+
+/* Global Reduced-Motion Accessibility Enforcement */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .ss-about-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 /* Single-Row Pixel-Aligned Captcha Control */
@@ -7378,12 +7522,37 @@ textarea.ss-home-input {
 }
 
 @media (max-width: 360px) {
+  .lux-hdr-inner {
+    padding: 0 10px;
+    gap: 8px;
+  }
+  .lux-hdr-gift-stage {
+    width: 32px;
+    height: 32px;
+  }
+  .lux-hdr-emerald-gift {
+    width: 30px;
+    height: 30px;
+  }
+  .lux-hdr-brand {
+    gap: 6px;
+  }
   .lux-hdr-brand-title {
-    font-size: 16.5px;
+    font-size: 15.5px;
     gap: 5px;
   }
+  .lux-year-badge {
+    padding: 2px 6px;
+  }
   .lux-year-digits {
-    font-size: 12.5px;
+    font-size: 12px;
+  }
+  .lux-mob-top-pill {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+  .lux-mob-top-pill-icon {
+    display: none;
   }
   .lux-mob-3d-cap,
   .lux-mob-3d-jewel-cap {

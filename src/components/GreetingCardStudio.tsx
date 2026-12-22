@@ -26,31 +26,31 @@ const TEMPLATES: GreetingTemplate[] = [
     accentColor: '#F3D078',
     titleColor: '#FAF7F0',
     bodyColor: '#EAE4D7',
-    emblem: '✦  ❄  ✦'
+    emblem: '—  SECRET SANTA 2026  —'
   },
   {
     id: 'crimson',
-    name: 'Royal Festive Red',
-    bgStart: '#8E1B2D',
-    bgEnd: '#B8253B',
-    borderOuter: '#F1C96B',
-    borderInner: 'rgba(241, 201, 107, 0.45)',
-    accentColor: '#F8DF9D',
+    name: 'Royal Burgundy',
+    bgStart: '#741F37',
+    bgEnd: '#982644',
+    borderOuter: '#E6C98B',
+    borderInner: 'rgba(230, 201, 139, 0.45)',
+    accentColor: '#F6DF9E',
     titleColor: '#FFFDF9',
     bodyColor: '#FCEEEB',
-    emblem: '✧  🎀  ✧'
+    emblem: '—  FESTIVE WISHES  —'
   },
   {
     id: 'evergreen',
-    name: 'Evergreen Garden',
-    bgStart: '#114A37',
-    bgEnd: '#1B6B50',
-    borderOuter: '#DFB65F',
-    borderInner: 'rgba(223, 182, 95, 0.45)',
+    name: 'Deep Emerald',
+    bgStart: '#0B3026',
+    bgEnd: '#154A3A',
+    borderOuter: '#D6B570',
+    borderInner: 'rgba(214, 181, 112, 0.45)',
     accentColor: '#F4D58D',
     titleColor: '#FAF7F0',
     bodyColor: '#E6F2EC',
-    emblem: '✦  🎁  ✦'
+    emblem: '—  WARM GREETINGS  —'
   },
   {
     id: 'ivory',
@@ -58,11 +58,11 @@ const TEMPLATES: GreetingTemplate[] = [
     bgStart: '#FDFBF5',
     bgEnd: '#F4ECE0',
     borderOuter: '#C6973F',
-    borderInner: 'rgba(193, 39, 61, 0.28)',
-    accentColor: '#B82438',
-    titleColor: '#102C3D',
-    bodyColor: '#2B4356',
-    emblem: '✦  ✧  ✦'
+    borderInner: 'rgba(116, 31, 55, 0.28)',
+    accentColor: '#741F37',
+    titleColor: '#0B3026',
+    bodyColor: '#1E352D',
+    emblem: '—  SEASON’S GREETINGS  —'
   }
 ];
 

@@ -45,7 +45,7 @@ export function LuxuryFooter({
               />
               <div className="lux-ftr-brand-text">
                 <span className="lux-ftr-title">Secret Santa</span>
-                <span className="lux-ftr-years">2026 → 2027</span>
+                <span className="lux-ftr-years">2026</span>
               </div>
             </div>
 
@@ -53,9 +53,8 @@ export function LuxuryFooter({
               Different Cities. Wonderful People. One Festive Surprise.
             </p>
             <p className="lux-ftr-desc">
-              Celebrating our third consecutive year of friendship,
-              thoughtfulness and shared happiness across cities as we wrap up
-              2026 and welcome 2027 together.
+              Connecting colleagues across cities through thoughtful gifts and
+              shared smiles as we wrap up 2026 and welcome 2027 together.
             </p>
           </div>
 
@@ -132,8 +131,8 @@ export function LuxuryFooter({
 
         <div className="lux-ftr-bottom">
           <span>
-            © 2026–2027 Secret Santa Celebration · One Secret Friend. One
-            Thoughtful Gift. Countless Smiles.
+            © 2026 Secret Santa · Welcoming 2027 with friendship and thoughtful
+            surprises.
           </span>
 
           <button

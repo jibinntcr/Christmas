@@ -13,76 +13,86 @@ const CELEBRATION_STEPS = [
     number: '01',
     title: 'Join the Celebration',
     description:
-      'Register and share a few details about yourself, including your gift preferences and delivery address.',
-    image: '/about/step-1-join.jpg',
-    alt: 'Warm ivory festive invitation card beside a ribbon-tied gift box'
+      'Register in under a minute and share your gift preferences and private delivery address.',
+    image: '/about/invitation-card.webp',
+    alt: 'Warm ivory gold-bordered invitation card with champagne satin ribbon and brushed gold fountain pen on cream marble'
   },
   {
     number: '02',
     title: 'Discover Your Secret Friend',
     description:
-      'Find out who you will be surprising this year through a confidential gift-matching process.',
-    image: '/about/step-2-discover.jpg',
-    alt: 'Burgundy envelope with a champagne gold wax seal beside a wrapped gift'
+      'Uncover who you will be surprising this season through our confidential one-to-one match.',
+    image: '/about/confidential-envelope.webp',
+    alt: 'Deep burgundy envelope sealed with a metallic champagne-gold wax stamp'
   },
   {
     number: '03',
     title: 'Choose Something Thoughtful',
     description:
-      "Keeping your friend's interests and preferences in mind, choose a gift that will bring a smile to their face.",
-    image: '/about/step-3-choose.jpg',
-    alt: 'Open gift box with tissue paper, golden satin ribbon and gift tag'
+      "Choose something meaningful guided by your friend's interests and gift preferences.",
+    image: '/about/step-4-surprise.webp',
+    alt: 'Emerald and burgundy wrapped gifts tied with champagne-gold satin ribbon bows'
   },
   {
     number: '04',
     title: 'Enjoy the Surprise',
     description:
-      'Send your thoughtful gift, look forward to your own surprise and enjoy another wonderful festive memory.',
-    image: '/about/step-4-surprise.jpg',
-    alt: 'Two beautifully wrapped presents in forest green and burgundy with gold bows'
+      'Send your thoughtful gift, await your own surprise, and share a warm festive memory.',
+    image: '/about/magical-reveal-box.webp',
+    alt: 'Slightly opened emerald gift box glowing with warm golden light and soft sparkles'
   }
 ] as const;
 
 const GIFT_INSPIRATIONS = [
   {
     title: 'Books and premium journals',
-    image: '/about/gift-books.jpg'
+    image: '/about/gift-books.webp',
+    alt: 'Clothbound emerald and burgundy hardcover journals with champagne ribbon bookmark'
   },
   {
     title: 'Personalised coffee mugs',
-    image: '/about/gift-mugs.jpg'
+    image: '/about/gift-mugs.webp',
+    alt: 'Handcrafted ivory ceramic coffee mug with fine gold rim on a walnut coaster'
   },
   {
     title: 'Premium pens and stationery',
-    image: '/about/gift-pens.jpg'
+    image: '/about/gift-pens.webp',
+    alt: 'Burgundy and gold fountain pen beside deckle-edge cotton stationery tied with gold ribbon'
   },
   {
     title: 'Indoor plants and desk greenery',
-    image: '/about/gift-plants.jpg'
+    image: '/about/gift-plants.webp',
+    alt: 'Healthy green jade desk plant in an ivory and gold-rimmed ceramic planter'
   },
   {
     title: 'Chocolates and festive treats',
-    image: '/about/gift-chocolates.jpg'
+    image: '/about/gift-chocolates.webp',
+    alt: 'Assorted dark chocolate truffles dusted with cocoa and edible gold leaf in a burgundy box'
   },
   {
     title: 'Desk accessories',
-    image: '/about/gift-desk.jpg'
+    image: '/about/gift-desk.webp',
+    alt: 'Walnut pen holder, brushed brass desk clock, and stitched saddle-leather valet tray'
   },
   {
     title: 'Personalised keepsakes',
-    image: '/about/gift-keepsakes.jpg'
+    image: '/about/gift-keepsakes.webp',
+    alt: 'Handcrafted walnut keepsake box with brass inlay beside a stitched leather key fob'
   },
   {
     title: 'Elegant gift hampers',
-    image: '/about/gift-hampers.jpg'
+    image: '/about/gift-hampers.webp',
+    alt: 'Woven hamper filled with emerald and gold tea caddies, shortbread, and honey jar'
   },
   {
     title: 'Home décor accessories',
-    image: '/about/gift-decor.jpg'
+    image: '/about/gift-decor.webp',
+    alt: 'Warm amber glass candle, geometric brass lantern, and textured ceramic bud vase'
   },
   {
     title: 'Thoughtfully wrapped surprise gifts',
-    image: '/about/gift-wrapped.jpg'
+    image: '/about/step-3-choose.webp',
+    alt: 'Tissue-lined deep emerald gift box beside a spool of champagne satin ribbon and gift tags'
   }
 ] as const;
 
@@ -241,7 +251,7 @@ export function AboutSection({
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -32px 0px' }
+      { threshold: 0.02, rootMargin: '0px 0px 160px 0px' }
     );
 
     nodes.forEach((el) => observer.observe(el));
@@ -272,21 +282,14 @@ export function AboutSection({
 
             <div className="ss-about-hero-body">
               <p>
-                Some of the most beautiful memories begin with the simplest
-                gestures.
+                Secret Santa 2026 brings colleagues together beyond everyday
+                meetings and busy schedules—one thoughtful gift, one unexpected
+                surprise, and another memory to cherish.
               </p>
               <p>
-                Secret Santa 2026 is a friendly gift-exchange celebration that
-                brings colleagues together during the Christmas and New Year
-                season. Beyond our everyday meetings, responsibilities and busy
-                schedules, it offers a wonderful opportunity to connect,
-                appreciate one another and share a little happiness.
-              </p>
-              <p>
-                Now in its third consecutive year, this annual gathering
-                continues to bring colleagues together across different cities
-                through thoughtful gifts, unexpected surprises and memorable
-                moments.
+                Now in its third consecutive year, our year-end gift exchange
+                connects friends and colleagues across different cities through
+                simple, meaningful gestures of appreciation.
               </p>
             </div>
           </div>
@@ -295,8 +298,8 @@ export function AboutSection({
             <div className="ss-about-hero-frame">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/about/hero-gifts.jpg"
-                alt="Beautifully wrapped festive presents with champagne gold ribbons and warm golden lights"
+                src="/about/gift-wrapped.webp"
+                alt="Three festive gifts wrapped in forest green, burgundy, and natural linen with satin bows and pine sprigs"
                 loading="eager"
               />
               <div className="ss-about-hero-ribbon-badge">
@@ -317,26 +320,18 @@ export function AboutSection({
       <section className="ss-about-joy ss-about-reveal">
         <div className="ss-about-joy-inner">
           <div className="ss-about-joy-story">
-            <span className="ss-about-section-kicker">
-              THE JOY OF SECRET SANTA
-            </span>
+            <span className="ss-about-section-kicker">THE JOY OF GIVING</span>
             <h2>Someone, Somewhere, Is Thinking of You</h2>
             <p>
-              There&apos;s something special about receiving a surprise from
-              someone who has taken the time to think about you.
+              Every participant becomes someone&apos;s Secret Santa while having
+              a Secret Santa of their own—from the excitement of discovering
+              your matched colleague to choosing a gift tailored to their
+              preferences.
             </p>
             <p>
-              In this celebration, every participant becomes someone&apos;s
-              Secret Santa while having a Secret Santa of their own.
-            </p>
-            <p>
-              From the excitement of discovering your assigned friend to
-              choosing a thoughtful gift and waiting for your own surprise,
-              every little moment adds to the happiness of the season.
-            </p>
-            <p>
-              It&apos;s not about expensive gifts or grand gestures. It&apos;s
-              about making someone feel remembered, appreciated and special.
+              It is never about expensive gifts or grand gestures. Choose
+              something thoughtful, respect your friend&apos;s hints, and enjoy
+              the happiness of making someone feel remembered.
             </p>
           </div>
 
@@ -402,7 +397,7 @@ export function AboutSection({
             <figure key={item.title} className="ss-about-gift-tile">
               <div className="ss-about-gift-photo">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={item.image} alt={item.title} loading="lazy" />
+                <img src={item.image} alt={item.alt} loading="lazy" />
               </div>
               <figcaption>{item.title}</figcaption>
             </figure>

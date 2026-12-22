@@ -1,6 +1,6 @@
-import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { getSessionUser, hashPassword } from '@/lib/auth';
+import { buildOptimalCrossCityCycle } from '@/lib/matching';
 import {
   adminDeleteParticipant,
   adminResetParticipantPassword,
@@ -12,8 +12,7 @@ import {
   lockAndSaveAssignments,
   setRegistrationOpenState,
   unlockAndResetDraw,
-  updateEventSettings,
-  type UserRecord
+  updateEventSettings
 } from '@/lib/models';
 import { verifySameOrigin } from '@/lib/security';
 import {
@@ -24,48 +23,6 @@ import {
 } from '@/lib/validation';
 
 export const dynamic = 'force-dynamic';
-
-function cryptoShuffle<T>(arr: readonly T[]): T[] {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = crypto.randomInt(0, i + 1);
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
-function buildOptimalCrossCityCycle(
-  users: readonly UserRecord[]
-): Array<{ giverId: string; receiverId: string }> {
-  let bestOrder = cryptoShuffle(users);
-  let bestScore = -1;
-  const attempts = Math.min(24, Math.max(6, users.length * 2));
-
-  for (let attempt = 0; attempt < attempts; attempt++) {
-    const candidate = attempt === 0 ? bestOrder : cryptoShuffle(users);
-    let score = 0;
-    for (let i = 0; i < candidate.length; i++) {
-      const giver = candidate[i];
-      const receiver = candidate[(i + 1) % candidate.length];
-      const gCity = giver.city.trim().toLowerCase();
-      const rCity = receiver.city.trim().toLowerCase();
-      const gState = giver.state.trim().toLowerCase();
-      const rState = receiver.state.trim().toLowerCase();
-
-      if (gCity && rCity && gCity !== rCity) score += 2;
-      if (gState && rState && gState !== rState) score += 1;
-    }
-    if (score > bestScore) {
-      bestScore = score;
-      bestOrder = candidate;
-    }
-  }
-
-  return bestOrder.map((u, idx) => ({
-    giverId: u.id,
-    receiverId: bestOrder[(idx + 1) % bestOrder.length].id
-  }));
-}
 
 const SAMPLE_COLLEAGUES = [
   {
@@ -351,9 +308,9 @@ export async function POST(req: Request) {
   if (action === 'reset_participant_password') {
     const id = String(raw.id || '').trim().slice(0, 80);
     const newPassword = String(raw.newPassword || '').trim();
-    if (!id || newPassword.length < 6 || newPassword.length > 128) {
+    if (!id || newPassword.length < 8 || newPassword.length > 128) {
       return NextResponse.json(
-        { error: 'New password must be between 6 and 128 characters.' },
+        { error: 'New password must be between 8 and 128 characters.' },
         { status: 400 }
       );
     }

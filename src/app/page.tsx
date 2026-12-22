@@ -20,8 +20,28 @@ const FALLBACK_SETTINGS: EventSettingsData = {
   drawGeneratedAt: null
 };
 
-export default async function HomePage() {
-  const initialChallenge = await createMathChallenge().catch(() => null);
+export default async function HomePage({
+  searchParams
+}: {
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  type SearchMap = { [key: string]: string | string[] | undefined };
+  const [initialChallenge, resolvedParams] = await Promise.all([
+    createMathChallenge().catch(() => null),
+    searchParams
+      ? searchParams.catch((): SearchMap => ({}))
+      : Promise.resolve<SearchMap>({})
+  ]);
+
+  const pageParam =
+    typeof resolvedParams?.page === 'string' ? resolvedParams.page : undefined;
+  const tabParam =
+    typeof resolvedParams?.tab === 'string' ? resolvedParams.tab : undefined;
+
+  const initialPublicPage: 'home' | 'about' =
+    pageParam === 'about' ? 'about' : 'home';
+  const initialAuthTab: 'register' | 'login' =
+    tabParam === 'login' ? 'login' : 'register';
 
   try {
     const [sessionUser, settings] = await Promise.all([
@@ -35,6 +55,8 @@ export default async function HomePage() {
       <ChristmasConnectApp
         initialUser={user ? serializeUserPublic(user) : null}
         initialChallenge={initialChallenge}
+        initialPublicPage={initialPublicPage}
+        initialAuthTab={initialAuthTab}
         initialSettings={{
           welcomeTitle: settings.welcomeTitle,
           welcomeMessage: settings.welcomeMessage,
@@ -52,6 +74,8 @@ export default async function HomePage() {
       <ChristmasConnectApp
         initialUser={null}
         initialChallenge={initialChallenge}
+        initialPublicPage={initialPublicPage}
+        initialAuthTab={initialAuthTab}
         initialSettings={FALLBACK_SETTINGS}
       />
     );

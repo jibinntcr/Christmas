@@ -110,7 +110,7 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           error:
-            'This Email ID is already registered. Please switch to Member Login instead.'
+            'Unable to complete registration with these details. If you already have an account, please use Member Login.'
         },
         { status: 409 }
       );
@@ -145,7 +145,10 @@ export async function POST(req: Request) {
     const code = (err as { code?: string | number })?.code;
     if (code === '23505' || code === 11000) {
       return NextResponse.json(
-        { error: 'This Email ID is already registered. Please log in.' },
+        {
+          error:
+            'Unable to complete registration with these details. If you already have an account, please use Member Login.'
+        },
         { status: 409 }
       );
     }

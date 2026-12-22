@@ -109,7 +109,7 @@ export async function POST(req: Request) {
         {
           error:
             parsedMember.error.issues[0]?.message ||
-            'Please enter a valid Mail ID and password.'
+            'Please enter a valid official email address and password.'
         },
         { status: 400 }
       );
@@ -141,7 +141,7 @@ export async function POST(req: Request) {
 
     if (!candidate || candidate.role !== 'participant' || !ok) {
       return NextResponse.json(
-        { error: 'Invalid Mail ID or password.' },
+        { error: 'Invalid official email address or password.' },
         { status: 401 }
       );
     }

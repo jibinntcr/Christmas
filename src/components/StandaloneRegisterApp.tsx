@@ -58,7 +58,7 @@ export function StandaloneRegisterApp({
                   Home
                 </Link>
                 <Link
-                  href="/?page=about"
+                  href="/about"
                   className="lux-hdr-pill"
                   style={{ textDecoration: 'none' }}
                 >
@@ -96,8 +96,8 @@ export function StandaloneRegisterApp({
             <span className="ss-home-eyebrow">Participant Registration</span>
             <h1>Join Secret Santa 2026</h1>
             <p>
-              Different Cities. Wonderful People. One Festive Surprise. Fill in
-              your details below to join the gift exchange.
+              Create your account below in under a minute to join our
+              confidential colleague gift exchange across cities.
             </p>
           </div>
         </section>
@@ -156,8 +156,8 @@ export function StandaloneRegisterApp({
             <div className="ss-home-journey-media">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/about/step-2-discover.jpg"
-                alt="Burgundy wax-sealed envelope beside a ribbon-wrapped festive gift"
+                src="/about/confidential-envelope.webp"
+                alt="Deep burgundy envelope sealed with a metallic champagne-gold wax stamp"
               />
               <span className="ss-home-journey-badge">
                 Confidential 1-to-1 Draw
@@ -209,19 +209,19 @@ export function StandaloneRegisterApp({
       <footer className="lux-ftr-outer">
         <div className="lux-ftr-card">
           <div className="lux-ftr-gold-top" aria-hidden="true" />
-          <div className="lux-ftr-bottom">
-            <span>
-              © 2026–2027 Secret Santa Celebration · Different Cities. Wonderful
-              People. One Festive Surprise.
-            </span>
-            <Link
-              href="/?page=about"
-              className="lux-ftr-top-btn"
-              style={{ textDecoration: 'none' }}
-            >
-              About the Celebration →
-            </Link>
-          </div>
+        <div className="lux-ftr-bottom">
+          <span>
+            © 2026 Secret Santa · Ringing in 2027 with friendship and thoughtful
+            surprises.
+          </span>
+          <Link
+            href="/about"
+            className="lux-ftr-top-btn"
+            style={{ textDecoration: 'none' }}
+          >
+            About the Celebration →
+          </Link>
+        </div>
         </div>
       </footer>
     </div>

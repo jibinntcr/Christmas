@@ -123,13 +123,17 @@ export function CinematicRevealOverlay({
       {/* SCENE 1: ANTICIPATION */}
       {scene === 1 ? (
         <div className="cinematic-scene-box fade-rise">
-          <div className="scene-sparkles" aria-hidden="true">
-            ✦ &nbsp; ❄ &nbsp; ✦
-          </div>
           <h2 className="anticipation-heading">
             Something wonderful is about to happen...
           </h2>
           <p className="anticipation-sub">Secret Santa 2026</p>
+          <button
+            type="button"
+            onClick={() => setScene(4)}
+            className="cinematic-skip-btn"
+          >
+            Skip animation →
+          </button>
         </div>
       ) : null}
 
@@ -235,14 +239,38 @@ export function CinematicRevealOverlay({
           </h2>
 
           {scene === 2 ? (
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 10
+              }}
+            >
+              <button
+                type="button"
+                onClick={handleUnwrapGoldenBox}
+                className="gold-cta-btn"
+              >
+                Tap to Unwrap Your Surprise
+              </button>
+              <button
+                type="button"
+                onClick={() => setScene(4)}
+                className="cinematic-skip-btn"
+              >
+                Skip straight to friend details →
+              </button>
+            </div>
+          ) : (
             <button
               type="button"
-              onClick={handleUnwrapGoldenBox}
-              className="gold-cta-btn"
+              onClick={() => setScene(4)}
+              className="cinematic-skip-btn"
             >
-              ✨ Tap to Unwrap Your Surprise
+              Show details now →
             </button>
-          ) : null}
+          )}
         </div>
       ) : null}
 

@@ -6,7 +6,8 @@
     "dev": "next dev -p 8080",
     "build": "next build",
     "start": "next start -p 8080",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/refinement-audit.test.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

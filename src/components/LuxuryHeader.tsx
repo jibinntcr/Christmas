@@ -118,12 +118,15 @@ export function LuxuryHeader({
       <div className="lux-hdr-outer">
         <div className="lux-hdr-card">
           <header className="lux-hdr-inner">
-            {/* LEFT: Clean Brand Identity — Secret Santa 2026 -> 2027 */}
+            {/* LEFT: Clean Brand Identity — Secret Santa 2026 */}
             <Link
               href="/"
               className="lux-hdr-brand"
               aria-label="Secret Santa 2026 Home"
-              onClick={onBrandClick}
+              onClick={(e) => {
+                e.preventDefault();
+                onBrandClick();
+              }}
             >
               <span className="lux-hdr-gift-stage" aria-hidden="true">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -216,6 +219,7 @@ export function LuxuryHeader({
                     <button
                       type="button"
                       onClick={onNavigateHome}
+                      aria-current={isHomeActive ? 'page' : undefined}
                       className={`lux-hdr-pill ${
                         isHomeActive ? 'is-active' : ''
                       }`}
@@ -225,6 +229,7 @@ export function LuxuryHeader({
                     <button
                       type="button"
                       onClick={onNavigateAbout}
+                      aria-current={isAboutActive ? 'page' : undefined}
                       className={`lux-hdr-pill ${
                         isAboutActive ? 'is-active' : ''
                       }`}
@@ -234,6 +239,7 @@ export function LuxuryHeader({
                     <button
                       type="button"
                       onClick={onNavigateLogin}
+                      aria-current={isLoginActive ? 'page' : undefined}
                       className={`lux-hdr-pill ${
                         isLoginActive ? 'is-active' : ''
                       }`}
