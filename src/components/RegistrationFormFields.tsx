@@ -2,11 +2,15 @@
 
 import React, { useCallback, useState } from 'react';
 import type { UserProfile } from '@/components/ChristmasConnectApp';
-import { SimpleMathCaptcha } from '@/components/SimpleMathCaptcha';
+import {
+  SimpleMathCaptcha,
+  type MathChallengeData
+} from '@/components/SimpleMathCaptcha';
 
 export interface RegistrationFormFieldsProps {
   budgetNote: string;
   registrationOpen: boolean;
+  initialChallenge?: MathChallengeData | null;
   onRegistered: (user: UserProfile) => void;
   onSwitchToLogin?: () => void;
 }
@@ -14,6 +18,7 @@ export interface RegistrationFormFieldsProps {
 export function RegistrationFormFields({
   budgetNote,
   registrationOpen,
+  initialChallenge = null,
   onRegistered,
   onSwitchToLogin
 }: RegistrationFormFieldsProps) {
@@ -28,9 +33,9 @@ export function RegistrationFormFields({
   const [website, setWebsite] = useState('');
 
   const [captchaState, setCaptchaState] = useState({
-    token: '',
+    token: initialChallenge?.challengeToken || '',
     answer: '',
-    loading: true
+    loading: !initialChallenge
   });
   const [captchaRefreshKey, setCaptchaRefreshKey] = useState(0);
 
@@ -290,6 +295,7 @@ export function RegistrationFormFields({
 
       <SimpleMathCaptcha
         idPrefix="reg"
+        initialChallenge={initialChallenge}
         refreshKey={captchaRefreshKey}
         disabled={busy}
         onChange={handleCaptchaChange}

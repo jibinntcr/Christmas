@@ -1,6 +1,7 @@
 import React from 'react';
 import { getSessionUser } from '@/lib/auth';
 import { getOrCreateSettings, serializeUserPublic } from '@/lib/models';
+import { createMathChallenge } from '@/lib/security';
 import {
   ChristmasConnectApp,
   type EventSettingsData
@@ -20,6 +21,8 @@ const FALLBACK_SETTINGS: EventSettingsData = {
 };
 
 export default async function HomePage() {
+  const initialChallenge = await createMathChallenge().catch(() => null);
+
   try {
     const [sessionUser, settings] = await Promise.all([
       getSessionUser(),
@@ -31,6 +34,7 @@ export default async function HomePage() {
     return (
       <ChristmasConnectApp
         initialUser={user ? serializeUserPublic(user) : null}
+        initialChallenge={initialChallenge}
         initialSettings={{
           welcomeTitle: settings.welcomeTitle,
           welcomeMessage: settings.welcomeMessage,
@@ -47,6 +51,7 @@ export default async function HomePage() {
     return (
       <ChristmasConnectApp
         initialUser={null}
+        initialChallenge={initialChallenge}
         initialSettings={FALLBACK_SETTINGS}
       />
     );

@@ -12,7 +12,10 @@ import { AboutSection } from '@/components/AboutSection';
 import { LuxuryHeader } from '@/components/LuxuryHeader';
 import { LuxuryFooter } from '@/components/LuxuryFooter';
 import { RegistrationFormFields } from '@/components/RegistrationFormFields';
-import { SimpleMathCaptcha } from '@/components/SimpleMathCaptcha';
+import {
+  SimpleMathCaptcha,
+  type MathChallengeData
+} from '@/components/SimpleMathCaptcha';
 import { playFestiveSound } from '@/lib/festiveAudio';
 
 export interface UserProfile {
@@ -251,10 +254,12 @@ function InvitationSideCard() {
 
 export function ChristmasConnectApp({
   initialUser,
-  initialSettings
+  initialSettings,
+  initialChallenge = null
 }: {
   initialUser: UserProfile | null;
   initialSettings: EventSettingsData;
+  initialChallenge?: MathChallengeData | null;
 }) {
   const [user, setUser] = useState<UserProfile | null>(initialUser);
   const [settings, setSettings] = useState<EventSettingsData>(initialSettings);
@@ -846,6 +851,7 @@ export function ChristmasConnectApp({
                   <RegistrationFormFields
                     budgetNote={settings.budgetNote}
                     registrationOpen={settings.registrationOpen}
+                    initialChallenge={initialChallenge}
                     onRegistered={(newUser) => {
                       setUser(newUser);
                       syncProfileForm(newUser);

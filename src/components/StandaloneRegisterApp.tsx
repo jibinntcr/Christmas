@@ -4,14 +4,17 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { RegistrationFormFields } from '@/components/RegistrationFormFields';
 import { AnimatedYearBadge } from '@/components/AnimatedYearBadge';
+import type { MathChallengeData } from '@/components/SimpleMathCaptcha';
 import type { EventSettingsData, UserProfile } from '@/components/ChristmasConnectApp';
 
 export function StandaloneRegisterApp({
   initialUser,
-  initialSettings
+  initialSettings,
+  initialChallenge = null
 }: {
   initialUser: UserProfile | null;
   initialSettings: EventSettingsData;
+  initialChallenge?: MathChallengeData | null;
 }) {
   const [registeredUser, setRegisteredUser] = useState<UserProfile | null>(
     initialUser
@@ -140,6 +143,7 @@ export function StandaloneRegisterApp({
                 <RegistrationFormFields
                   budgetNote={initialSettings.budgetNote}
                   registrationOpen={initialSettings.registrationOpen}
+                  initialChallenge={initialChallenge}
                   onRegistered={(u) => {
                     setRegisteredUser(u);
                     setJustRegistered(true);

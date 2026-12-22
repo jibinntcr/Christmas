@@ -2,6 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { getSessionUser } from '@/lib/auth';
 import { getOrCreateSettings, serializeUserPublic } from '@/lib/models';
+import { createMathChallenge } from '@/lib/security';
 import { StandaloneRegisterApp } from '@/components/StandaloneRegisterApp';
 import type { EventSettingsData } from '@/components/ChristmasConnectApp';
 
@@ -56,6 +57,8 @@ const FALLBACK_SETTINGS: EventSettingsData = {
 };
 
 export default async function RegisterPage() {
+  const initialChallenge = await createMathChallenge().catch(() => null);
+
   try {
     const [sessionUser, settings] = await Promise.all([
       getSessionUser(),
@@ -67,6 +70,7 @@ export default async function RegisterPage() {
     return (
       <StandaloneRegisterApp
         initialUser={user ? serializeUserPublic(user) : null}
+        initialChallenge={initialChallenge}
         initialSettings={{
           welcomeTitle: settings.welcomeTitle,
           welcomeMessage: settings.welcomeMessage,
@@ -83,6 +87,7 @@ export default async function RegisterPage() {
     return (
       <StandaloneRegisterApp
         initialUser={null}
+        initialChallenge={initialChallenge}
         initialSettings={FALLBACK_SETTINGS}
       />
     );
