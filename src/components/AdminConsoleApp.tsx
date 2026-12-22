@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { AnimatedYearBadge } from '@/components/AnimatedYearBadge';
 
 interface EventSettingsData {
   welcomeTitle: string;
@@ -542,16 +543,8 @@ export function AdminConsoleApp({
               </span>
 
               <span className="lux-hdr-brand-title">
-                <span className="lux-hdr-brand-name">Secret Santa</span>{' '}
-                <span className="lux-hdr-year-flip" aria-hidden="true">
-                  <span className="lux-hdr-year-sizer">2026</span>
-                  <span className="lux-hdr-year-face face-2026">
-                    <span className="lux-hdr-brand-year">2026</span>
-                  </span>
-                  <span className="lux-hdr-year-face face-2027">
-                    <span className="lux-hdr-brand-year">2027</span>
-                  </span>
-                </span>
+                <span className="lux-hdr-brand-name">Secret Santa</span>
+                <AnimatedYearBadge />
                 <span className="adm-exec-brand-tag">Admin</span>
               </span>
             </Link>

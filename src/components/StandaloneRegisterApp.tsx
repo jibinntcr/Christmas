@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { RegistrationFormFields } from '@/components/RegistrationFormFields';
+import { AnimatedYearBadge } from '@/components/AnimatedYearBadge';
 import type { EventSettingsData, UserProfile } from '@/components/ChristmasConnectApp';
 
 export function StandaloneRegisterApp({
@@ -47,16 +48,8 @@ export function StandaloneRegisterApp({
               </span>
 
               <span className="lux-hdr-brand-title">
-                <span className="lux-hdr-brand-name">Secret Santa</span>{' '}
-                <span className="lux-hdr-year-flip" aria-hidden="true">
-                  <span className="lux-hdr-year-sizer">2026</span>
-                  <span className="lux-hdr-year-face face-2026">
-                    <span className="lux-hdr-brand-year">2026</span>
-                  </span>
-                  <span className="lux-hdr-year-face face-2027">
-                    <span className="lux-hdr-brand-year">2027</span>
-                  </span>
-                </span>
+                <span className="lux-hdr-brand-name">Secret Santa</span>
+                <AnimatedYearBadge />
               </span>
             </Link>
 
