@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { FestiveActivities } from '@/components/FestiveActivities';
 import { HumorousLoadingModal } from '@/components/HumorousLoadingModal';
 import {
@@ -10,6 +9,7 @@ import {
 } from '@/components/CinematicRevealOverlay';
 import { GreetingCardStudio } from '@/components/GreetingCardStudio';
 import { AboutSection } from '@/components/AboutSection';
+import { LuxuryHeader } from '@/components/LuxuryHeader';
 import { playFestiveSound } from '@/lib/festiveAudio';
 
 export interface UserProfile {
@@ -556,261 +556,74 @@ export function ChristmasConnectApp({
         </div>
       ) : null}
 
-      {/* STICKY TOP NAVBAR WITH TACTILE 3D MENU & MOBILE 3D DRAWER */}
-      <div className="topbar-wrap">
-        <header>
-          <Link
-            href="/"
-            className="brand"
-            aria-label="Go to Secret Santa 2026 Home"
-            onClick={() => {
-              setView('overview');
-              setPublicPage('home');
-              setMobileMenuOpen(false);
-              setRevealOverlayOpen(false);
-              setGreetingStudioOpen(false);
-              setHomeResetKey((k) => k + 1);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          >
-            <SecretSantaGiftLogo />
-            <div className="wordmark-row">
-              <span className="wordmark">Secret Santa</span>
-              <span className="year-pill">2026</span>
-            </div>
-          </Link>
-
-          {/* Desktop 3D Tactile Menu Dock */}
-          <nav
-            className="nav-3d-dock desktop-3d-menu"
-            aria-label="Primary navigation"
-          >
-            {user ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setView('overview')}
-                  className={`nav-3d-item ${view === 'overview' ? 'active' : ''}`}
-                >
-                  Dashboard
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setHomeResetKey((k) => k + 1);
-                    setView('games');
-                  }}
-                  className={`nav-3d-item ${view === 'games' ? 'active' : ''}`}
-                >
-                  Festive Games
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setView('profile')}
-                  className={`nav-3d-item ${view === 'profile' ? 'active' : ''}`}
-                >
-                  My Profile
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setView('about')}
-                  className={`nav-3d-item ${view === 'about' ? 'active' : ''}`}
-                >
-                  About
-                </button>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="nav-3d-item logout-3d"
-                >
-                  Sign out
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPublicPage('home');
-                    setAuthTab('register');
-                  }}
-                  className={`nav-3d-item ${
-                    publicPage === 'home' && authTab === 'register'
-                      ? 'active'
-                      : ''
-                  }`}
-                >
-                  Register
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPublicPage('home');
-                    setAuthTab('login');
-                  }}
-                  className={`nav-3d-item ${
-                    publicPage === 'home' && authTab === 'login' ? 'active' : ''
-                  }`}
-                >
-                  Member Login
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPublicPage('about')}
-                  className={`nav-3d-item ${
-                    publicPage === 'about' ? 'active' : ''
-                  }`}
-                >
-                  About
-                </button>
-              </>
-            )}
-          </nav>
-
-          {/* Right User Chip (Desktop) + 3D Mobile Menu Button */}
-          <div className="header-right">
-            {user ? (
-              <div className="user-chip">
-                {user.photoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={user.photoUrl}
-                    alt={user.name}
-                    className="user-chip-avatar"
-                  />
-                ) : (
-                  <span className="user-chip-avatar">
-                    {getInitials(user.name)}
-                  </span>
-                )}
-                <span>{getFirstName(user.name)}</span>
-              </div>
-            ) : null}
-
-            <button
-              type="button"
-              aria-expanded={mobileMenuOpen}
-              aria-label="Toggle navigation menu"
-              onClick={() => setMobileMenuOpen((o) => !o)}
-              className="mobile-3d-toggle"
-            >
-              <span>{mobileMenuOpen ? '✕ Close' : '☰ Menu'}</span>
-            </button>
-          </div>
-        </header>
-
-        {/* Mobile 3D Dropdown Menu */}
-        {mobileMenuOpen ? (
-          <nav className="mobile-3d-drawer" aria-label="Mobile navigation">
-            {user ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setView('overview');
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`nav-3d-item ${view === 'overview' ? 'active' : ''}`}
-                >
-                  <span>Dashboard</span>
-                  <span>→</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setHomeResetKey((k) => k + 1);
-                    setView('games');
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`nav-3d-item ${view === 'games' ? 'active' : ''}`}
-                >
-                  <span>Festive Games</span>
-                  <span>→</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setView('profile');
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`nav-3d-item ${view === 'profile' ? 'active' : ''}`}
-                >
-                  <span>My Profile</span>
-                  <span>→</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setView('about');
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`nav-3d-item ${view === 'about' ? 'active' : ''}`}
-                >
-                  <span>About</span>
-                  <span>→</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    handleLogout();
-                  }}
-                  className="nav-3d-item logout-3d"
-                >
-                  <span>Sign out</span>
-                  <span>↗</span>
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPublicPage('home');
-                    setAuthTab('register');
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`nav-3d-item ${
-                    publicPage === 'home' && authTab === 'register'
-                      ? 'active'
-                      : ''
-                  }`}
-                >
-                  <span>Quick Registration</span>
-                  <span>→</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPublicPage('home');
-                    setAuthTab('login');
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`nav-3d-item ${
-                    publicPage === 'home' && authTab === 'login' ? 'active' : ''
-                  }`}
-                >
-                  <span>Member Login</span>
-                  <span>→</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPublicPage('about');
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`nav-3d-item ${
-                    publicPage === 'about' ? 'active' : ''
-                  }`}
-                >
-                  <span>About</span>
-                  <span>→</span>
-                </button>
-              </>
-            )}
-          </nav>
-        ) : null}
-      </div>
+      {/* LUXURY 3D FESTIVE NAVIGATION HEADER */}
+      <LuxuryHeader
+        user={user ? { name: user.name, photoUrl: user.photoUrl } : null}
+        view={view}
+        publicPage={publicPage}
+        authTab={authTab}
+        mobileMenuOpen={mobileMenuOpen}
+        onToggleMobileMenu={() => setMobileMenuOpen((o) => !o)}
+        onCloseMobileMenu={() => setMobileMenuOpen(false)}
+        onBrandClick={() => {
+          setView('overview');
+          setPublicPage('home');
+          setAuthTab('register');
+          setMobileMenuOpen(false);
+          setRevealOverlayOpen(false);
+          setGreetingStudioOpen(false);
+          setHomeResetKey((k) => k + 1);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onNavigateHome={() => {
+          setPublicPage('home');
+          setAuthTab('register');
+          setAuthError(null);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onNavigateAbout={() => {
+          if (user) setView('about');
+          else setPublicPage('about');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onNavigateLogin={() => {
+          setPublicPage('home');
+          setAuthTab('login');
+          setLoginForm({ email: '', password: '' });
+          setAuthError(null);
+          setTimeout(() => {
+            document
+              .getElementById('celebration-auth-card')
+              ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 40);
+        }}
+        onNavigateJoin={() => {
+          setPublicPage('home');
+          setAuthTab('register');
+          setAuthError(null);
+          setTimeout(() => {
+            document
+              .getElementById('celebration-auth-card')
+              ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 40);
+        }}
+        onNavigateDashboard={() => {
+          setView('overview');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onNavigateGames={() => {
+          setHomeResetKey((k) => k + 1);
+          setView('games');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onNavigateProfile={() => {
+          setView('profile');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onLogout={handleLogout}
+        getInitials={getInitials}
+        getFirstName={getFirstName}
+      />
 
       <main>
         {/* ================================================================
@@ -885,7 +698,7 @@ export function ChristmasConnectApp({
             </section>
 
             <div className="grid">
-              <section className="card">
+              <section id="celebration-auth-card" className="card">
                 <div className="auth-tabs" role="tablist">
                   <button
                     type="button"

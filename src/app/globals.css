@@ -3623,3 +3623,732 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ============================================================================
+ * LUXURY 3D FESTIVE NAVIGATION HEADER (Secret Santa 2026)
+ * Palette:
+ *   Deep Emerald:   #123D32
+ *   Forest Green:   #092B23
+ *   Metallic Gold:  #D4AF37
+ *   Champagne Gold: #E6C98B
+ *   Warm Ivory:     #FAF5E9
+ *   Rich Burgundy:  #8B263B
+ * ============================================================================ */
+.lux-hdr-shell {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background:
+    radial-gradient(
+      ellipse 340px 120px at 14% 0%,
+      rgba(230, 201, 139, 0.34),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 340px 120px at 86% 0%,
+      rgba(212, 175, 55, 0.24),
+      transparent 72%
+    ),
+    linear-gradient(180deg, #fdfaf2 0%, #faf5e9 58%, #f4ecdb 100%);
+  box-shadow:
+    0 8px 26px rgba(9, 43, 35, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Outer-Edge Decorative Layer */
+.lux-hdr-decor-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.lux-hdr-warm-glow {
+  position: absolute;
+  top: -40px;
+  width: 220px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(212, 175, 55, 0.22) 0%,
+    rgba(212, 175, 55, 0) 72%
+  );
+}
+
+.lux-hdr-warm-glow.glow-left {
+  left: -30px;
+}
+
+.lux-hdr-warm-glow.glow-right {
+  right: -30px;
+}
+
+.lux-hdr-edge-art {
+  position: absolute;
+  top: -4px;
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+  opacity: 0.92;
+  filter: drop-shadow(0 6px 12px rgba(120, 88, 22, 0.18));
+}
+
+.lux-hdr-edge-art.edge-left {
+  left: 8px;
+}
+
+.lux-hdr-edge-art.edge-right {
+  right: 8px;
+}
+
+.lux-hdr-star {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  filter: drop-shadow(0 2px 4px rgba(140, 104, 24, 0.24));
+  animation: luxSparklePulse 5.2s ease-in-out infinite;
+}
+
+.lux-hdr-star.st-1 {
+  top: 18px;
+  left: 92px;
+}
+
+.lux-hdr-star.st-2 {
+  bottom: 18px;
+  right: 92px;
+  width: 11px;
+  height: 11px;
+  animation-delay: 2.2s;
+}
+
+.lux-hdr-sparkle {
+  position: absolute;
+  color: #d4af37;
+  font-size: 11px;
+  line-height: 1;
+  opacity: 0.45;
+  animation: luxSparklePulse 4.6s ease-in-out infinite;
+}
+
+.lux-hdr-sparkle.sp-a {
+  bottom: 16px;
+  left: 74px;
+  animation-delay: 1.1s;
+}
+
+.lux-hdr-sparkle.sp-b {
+  top: 18px;
+  right: 78px;
+  animation-delay: 2.9s;
+}
+
+@keyframes luxSparklePulse {
+  0%,
+  100% {
+    opacity: 0.26;
+    transform: scale(0.88);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.12);
+  }
+}
+
+/* Main Desktop Horizontal Container (98px height — within 90–110px) */
+.lux-hdr-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1200px;
+  height: 98px;
+  margin: 0 auto;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: nowrap;
+}
+
+/* Brand Identity: 3D Emerald Gift Box + Secret Santa 2026 */
+.lux-hdr-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  flex-shrink: 0;
+  border-radius: 12px;
+  padding: 4px 2px;
+}
+
+.lux-hdr-gift-stage {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.lux-hdr-emerald-gift {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 10px rgba(9, 43, 35, 0.22));
+  animation: luxGiftFloat 4.6s ease-in-out infinite;
+  transition: transform 0.28s ease;
+}
+
+.lux-hdr-brand:hover .lux-hdr-emerald-gift {
+  transform: translateY(-3px) scale(1.03);
+}
+
+.lux-hdr-gift-shadow {
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  width: 34px;
+  height: 6px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    rgba(9, 43, 35, 0.26) 0%,
+    rgba(9, 43, 35, 0) 75%
+  );
+  animation: luxGiftShadow 4.6s ease-in-out infinite;
+}
+
+.lux-hdr-gift-sparkle {
+  position: absolute;
+  color: #d4af37;
+  font-size: 10px;
+  line-height: 1;
+  pointer-events: none;
+  animation: luxSparklePulse 4.2s ease-in-out infinite;
+}
+
+.lux-hdr-gift-sparkle.gs-1 {
+  top: 1px;
+  right: -2px;
+}
+
+.lux-hdr-gift-sparkle.gs-2 {
+  bottom: 6px;
+  left: -3px;
+  font-size: 9px;
+  color: #b88b28;
+  animation-delay: 2.1s;
+}
+
+@keyframes luxGiftFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes luxGiftShadow {
+  0%,
+  100% {
+    transform: translateX(-50%) scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateX(-50%) scale(0.86);
+    opacity: 0.55;
+  }
+}
+
+.lux-hdr-brand-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-playfair), Georgia, 'Times New Roman', serif;
+  font-size: clamp(23px, 2.35vw, 30px);
+  line-height: 1.1;
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+}
+
+.lux-hdr-brand-name {
+  font-weight: 700;
+  color: #092b23;
+  background: linear-gradient(180deg, #154639 0%, #092b23 68%, #061d17 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.85))
+    drop-shadow(0 2px 5px rgba(9, 43, 35, 0.12));
+}
+
+/* Metallic Champagne-Gold 3D Typography for 2026 */
+.lux-hdr-brand-year {
+  position: relative;
+  display: inline-block;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  background: linear-gradient(
+    110deg,
+    #9f751d 0%,
+    #d4af37 22%,
+    #f6e3ad 44%,
+    #fff7dc 50%,
+    #e6c98b 58%,
+    #c6992c 80%,
+    #936a17 100%
+  );
+  background-size: 230% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: luxGoldShine 7.5s ease-in-out infinite;
+  filter: drop-shadow(0 1.5px 0 rgba(124, 88, 18, 0.48))
+    drop-shadow(0 3px 6px rgba(140, 102, 24, 0.18));
+}
+
+@keyframes luxGoldShine {
+  0%,
+  100% {
+    background-position: 85% 50%;
+  }
+  50% {
+    background-position: 15% 50%;
+  }
+}
+
+/* Desktop Navigation Links & Primary CTA */
+.lux-hdr-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.3vw, 32px);
+}
+
+.lux-hdr-link {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 8px 2px;
+  font-family: var(--font-playfair), Georgia, 'Times New Roman', serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.15px;
+  color: #123d32;
+  white-space: nowrap;
+  transition: color 0.22s ease;
+}
+
+.lux-hdr-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1px;
+  height: 1.8px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #b88c28, #d4af37, #e6c98b, #d4af37);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lux-hdr-link:hover {
+  color: #8b6516;
+}
+
+.lux-hdr-link:hover::after,
+.lux-hdr-link.is-active::after {
+  transform: scaleX(1);
+}
+
+.lux-hdr-link.is-active {
+  color: #092b23;
+  font-weight: 700;
+}
+
+/* Primary CTA Button: Join the Celebration */
+.lux-hdr-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 20px 10px 16px;
+  min-height: 44px;
+  border-radius: 11px;
+  border: 1px solid #d4af37;
+  background: linear-gradient(180deg, #174b3e 0%, #123d32 52%, #092b23 100%);
+  color: #faf5e9;
+  font-family: var(--font-playfair), Georgia, 'Times New Roman', serif;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  box-shadow:
+    0 6px 16px rgba(9, 43, 35, 0.2),
+    0 1.5px 0 #072019,
+    inset 0 1px 0 rgba(230, 201, 139, 0.36);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    filter 0.22s ease;
+}
+
+.lux-hdr-cta:hover {
+  transform: translateY(-1.8px);
+  border-color: #e6c98b;
+  filter: brightness(1.05);
+  box-shadow:
+    0 10px 22px rgba(9, 43, 35, 0.26),
+    0 2px 0 #072019,
+    inset 0 1px 0 rgba(246, 227, 173, 0.52);
+}
+
+.lux-hdr-cta:active {
+  transform: translateY(0.5px);
+  box-shadow:
+    0 3px 10px rgba(9, 43, 35, 0.2),
+    inset 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.lux-hdr-cta-icon {
+  width: 23px;
+  height: 23px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.32));
+}
+
+/* Logged-in Account Pill & Sign Out */
+.lux-hdr-account-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 4px;
+}
+
+.lux-hdr-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 5px;
+  border-radius: 999px;
+  background: rgba(255, 252, 245, 0.92);
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  color: #092b23;
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(9, 43, 35, 0.06);
+}
+
+.lux-hdr-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #123d32, #092b23);
+  border: 1px solid #d4af37;
+  color: #e6c98b;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.lux-hdr-signout {
+  border: 1px solid rgba(139, 38, 59, 0.35);
+  background: rgba(255, 250, 248, 0.85);
+  color: #8b263b;
+  border-radius: 10px;
+  padding: 8px 14px;
+  min-height: 38px;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.lux-hdr-signout:hover {
+  background: #8b263b;
+  border-color: #6f1c2d;
+  color: #faf5e9;
+}
+
+/* Thin Metallic Gold Line at Bottom of Header */
+.lux-hdr-gold-line {
+  position: relative;
+  z-index: 2;
+  height: 1.5px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    rgba(212, 175, 55, 0.25) 0%,
+    #d4af37 18%,
+    #f2dc9c 50%,
+    #d4af37 82%,
+    rgba(212, 175, 55, 0.25) 100%
+  );
+}
+
+/* Mobile Controls & Gold-Accented Hamburger */
+.lux-hdr-mobile-controls {
+  display: none;
+  align-items: center;
+}
+
+.lux-hdr-hamburger {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  border: 1px solid #d4af37;
+  background: linear-gradient(180deg, #fffdf8 0%, #f5ebd6 100%);
+  box-shadow:
+    0 3px 10px rgba(9, 43, 35, 0.1),
+    inset 0 1px 0 #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.lux-hdr-hamburger:hover {
+  border-color: #b58c24;
+}
+
+.lux-hdr-bars {
+  position: relative;
+  width: 20px;
+  height: 14px;
+  display: block;
+}
+
+.lux-hdr-bars .bar {
+  position: absolute;
+  left: 0;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #092b23 0%, #123d32 65%, #b38722 100%);
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+
+.lux-hdr-bars .b1 {
+  top: 0;
+}
+
+.lux-hdr-bars .b2 {
+  top: 6px;
+}
+
+.lux-hdr-bars .b3 {
+  top: 12px;
+}
+
+.lux-hdr-hamburger.is-open .b1 {
+  top: 6px;
+  transform: rotate(45deg);
+}
+
+.lux-hdr-hamburger.is-open .b2 {
+  opacity: 0;
+}
+
+.lux-hdr-hamburger.is-open .b3 {
+  top: 6px;
+  transform: rotate(-45deg);
+}
+
+/* Mobile Festive Navigation Panel */
+.lux-hdr-mobile-panel {
+  display: none;
+}
+
+/* Hide outer-edge ornaments before they approach the header content */
+@media (max-width: 1380px) {
+  .lux-hdr-edge-art {
+    width: 56px;
+    height: 56px;
+    opacity: 0.78;
+  }
+  .lux-hdr-edge-art.edge-left {
+    left: 4px;
+  }
+  .lux-hdr-edge-art.edge-right {
+    right: 4px;
+  }
+  .lux-hdr-star,
+  .lux-hdr-sparkle {
+    display: none;
+  }
+}
+
+@media (max-width: 1240px) {
+  .lux-hdr-edge-art {
+    display: none;
+  }
+}
+
+@media (max-width: 920px) {
+  .lux-hdr-inner {
+    height: 78px;
+    padding: 0 16px;
+    gap: 12px;
+  }
+
+  .lux-hdr-nav {
+    display: none;
+  }
+
+  .lux-hdr-mobile-controls {
+    display: inline-flex;
+  }
+
+  .lux-hdr-gift-stage {
+    width: 46px;
+    height: 46px;
+  }
+
+  .lux-hdr-emerald-gift {
+    width: 44px;
+    height: 44px;
+  }
+
+  .lux-hdr-brand {
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .lux-hdr-brand-title {
+    font-size: clamp(19px, 5.2vw, 24px);
+    gap: 6px;
+  }
+
+  .lux-hdr-mobile-panel {
+    display: block;
+    background: linear-gradient(180deg, #fdf9f0 0%, #f5ecda 100%);
+    border-bottom: 1.5px solid #d4af37;
+    box-shadow: 0 18px 36px rgba(9, 43, 35, 0.16);
+  }
+
+  .lux-hdr-mobile-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 14px 18px 20px;
+    display: grid;
+    gap: 6px;
+  }
+
+  .lux-hdr-mobile-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px 12px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.32);
+    font-weight: 700;
+    color: #092b23;
+    font-size: 14.5px;
+  }
+
+  .lux-hdr-mobile-link {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    font-family: var(--font-playfair), Georgia, 'Times New Roman', serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: #123d32;
+    transition:
+      background 0.18s ease,
+      border-color 0.18s ease;
+  }
+
+  .lux-hdr-mobile-link span:last-child {
+    font-size: 12px;
+    color: #d4af37;
+    opacity: 0.65;
+  }
+
+  .lux-hdr-mobile-link:hover,
+  .lux-hdr-mobile-link.is-active {
+    background: rgba(255, 253, 247, 0.88);
+    border-color: rgba(212, 175, 55, 0.52);
+    color: #092b23;
+    font-weight: 700;
+  }
+
+  .lux-hdr-mobile-link.is-active span:last-child {
+    opacity: 1;
+  }
+
+  .lux-hdr-mobile-cta-wrap {
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(212, 175, 55, 0.32);
+  }
+
+  .lux-hdr-cta-full {
+    width: 100%;
+    min-height: 50px;
+    font-size: 16.5px;
+  }
+
+  .lux-hdr-mobile-signout {
+    margin-top: 8px;
+    width: 100%;
+    min-height: 46px;
+    border-radius: 11px;
+    border: 1px solid rgba(139, 38, 59, 0.4);
+    background: rgba(255, 250, 248, 0.9);
+    color: #8b263b;
+    font-family: var(--font-playfair), Georgia, serif;
+    font-size: 16px;
+    font-weight: 700;
+  }
+}
+
+@media (max-width: 370px) {
+  .lux-hdr-inner {
+    padding: 0 12px;
+    height: 72px;
+  }
+  .lux-hdr-gift-stage {
+    width: 38px;
+    height: 38px;
+  }
+  .lux-hdr-emerald-gift {
+    width: 36px;
+    height: 36px;
+  }
+  .lux-hdr-brand {
+    gap: 8px;
+  }
+  .lux-hdr-brand-title {
+    font-size: 17.5px;
+    gap: 5px;
+  }
+}
