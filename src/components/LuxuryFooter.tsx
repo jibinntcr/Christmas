@@ -82,7 +82,7 @@ export function LuxuryFooter({
                   </li>
                   <li>
                     <button type="button" onClick={onNavigateAbout}>
-                      About the Tradition
+                      About the Celebration
                     </button>
                   </li>
                 </>
@@ -95,7 +95,7 @@ export function LuxuryFooter({
                   </li>
                   <li>
                     <button type="button" onClick={onNavigateAbout}>
-                      About the Tradition
+                      About the Celebration
                     </button>
                   </li>
                   <li>

@@ -95,7 +95,7 @@ const TIMELINE_YEARS = [
   },
   {
     year: '2025',
-    label: 'The Tradition Continued',
+    label: 'Growing Closer Together',
     description:
       'Another season of friendship, thoughtful surprises and shared happiness.'
   },
@@ -283,8 +283,8 @@ export function AboutSection({
                 appreciate one another and share a little happiness.
               </p>
               <p>
-                Now in its third consecutive year, this lovely tradition
-                continues to bring people together across different cities
+                Now in its third consecutive year, this annual gathering
+                continues to bring colleagues together across different cities
                 through thoughtful gifts, unexpected surprises and memorable
                 moments.
               </p>
@@ -312,13 +312,13 @@ export function AboutSection({
       </section>
 
       {/* ================================================================
-          2. THE JOY BEHIND THE TRADITION
+          2. THE JOY OF SECRET SANTA
          ================================================================ */}
       <section className="ss-about-joy ss-about-reveal">
         <div className="ss-about-joy-inner">
           <div className="ss-about-joy-story">
             <span className="ss-about-section-kicker">
-              THE JOY BEHIND THE TRADITION
+              THE JOY OF SECRET SANTA
             </span>
             <h2>Someone, Somewhere, Is Thinking of You</h2>
             <p>
@@ -421,7 +421,7 @@ export function AboutSection({
       <section className="ss-about-section ss-about-reveal">
         <div className="ss-about-section-header">
           <span className="ss-about-section-kicker">
-            THE PERSON BEHIND THE TRADITION
+            MEET THE ORGANISER
           </span>
           <h2>Bringing Us Together</h2>
         </div>
@@ -496,7 +496,7 @@ export function AboutSection({
               Note of Appreciation
             </span>
             <p>
-              Behind every beautiful tradition is someone who takes the
+              Behind every memorable celebration is someone who takes the
               initiative to bring people together.
             </p>
             <p>
@@ -522,7 +522,7 @@ export function AboutSection({
           <span className="ss-about-section-kicker">
             CELEBRATING THREE WONDERFUL YEARS
           </span>
-          <h2>A Tradition Worth Continuing</h2>
+          <h2>Three Years of Shared Smiles</h2>
         </div>
 
         <div className="ss-about-timeline-grid">
@@ -558,8 +558,8 @@ export function AboutSection({
             life?
           </p>
           <p>
-            Let&apos;s make Secret Santa 2026 another beautiful chapter in our
-            shared tradition.
+            Let&apos;s make Secret Santa 2026 another memorable chapter in our
+            year-end celebration.
           </p>
 
           <div className="ss-about-closing-highlight">

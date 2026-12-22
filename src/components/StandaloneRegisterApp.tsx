@@ -219,7 +219,7 @@ export function StandaloneRegisterApp({
               className="lux-ftr-top-btn"
               style={{ textDecoration: 'none' }}
             >
-              About the Tradition →
+              About the Celebration →
             </Link>
           </div>
         </div>

@@ -736,7 +736,7 @@ export function ChristmasConnectApp({
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
                     >
-                      About the Tradition
+                      About the Celebration
                     </button>
                   </div>
                 </div>
@@ -913,12 +913,12 @@ export function ChristmasConnectApp({
                 <div className="ss-home-story-callout">
                   <div>
                     <span className="ss-home-callout-kicker">
-                      OUR FESTIVE TRADITION
+                      INSIDE THE EXCHANGE
                     </span>
-                    <strong>Discover the story &amp; gift inspiration</strong>
+                    <strong>How it works &amp; gift ideas</strong>
                     <p>
-                      Explore gift ideas, how the celebration works, and meet
-                      the organiser behind our tradition.
+                      Browse thoughtful gift inspiration, see the four simple
+                      steps, and meet the organiser bringing us together.
                     </p>
                   </div>
                   <button
