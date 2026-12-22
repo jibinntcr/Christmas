@@ -32,12 +32,12 @@ export const minimalRegisterSchema = z
     wishlist: cleanText(800).optional().default(''),
     challengeToken: z
       .string()
-      .min(10, 'Captcha token is missing. Please refresh captcha.'),
+      .min(10, 'Security check is missing. Please refresh the question.'),
     challengeAnswer: z
       .union([z.string(), z.number()])
       .transform((v) => String(v).trim())
       .refine((v) => /^-?\d{1,4}$/.test(v), {
-        message: 'Please enter the captcha answer.'
+        message: 'Please enter your answer for the quick security check.'
       }),
     // Anti-bot honeypot field (must remain empty)
     website: z.string().max(200).optional().default('')
@@ -57,12 +57,12 @@ export const memberLoginSchema = z.object({
   password: z.string().min(1, 'Please enter your password.').max(128),
   challengeToken: z
     .string()
-    .min(10, 'Please complete the captcha check.'),
+    .min(10, 'Please complete the quick security check.'),
   challengeAnswer: z
     .union([z.string(), z.number()])
     .transform((v) => String(v).trim())
     .refine((v) => /^-?\d{1,4}$/.test(v), {
-      message: 'Please enter the captcha answer.'
+      message: 'Please enter your answer for the quick security check.'
     })
 });
 

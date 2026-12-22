@@ -394,7 +394,7 @@ export function ChristmasConnectApp({
     setAuthError(null);
 
     if (!loginCaptcha.token || !loginCaptcha.answer.trim()) {
-      setAuthError('Please enter the captcha answer.');
+      setAuthError('Please complete the quick security check.');
       return;
     }
 

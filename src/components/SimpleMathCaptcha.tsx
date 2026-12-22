@@ -90,12 +90,12 @@ export function SimpleMathCaptcha({
   return (
     <div className="ss-home-field">
       <label htmlFor={`${idPrefix}-captcha`}>
-        Captcha <span className="req">*</span>
+        Quick Security Check <span className="req">*</span>
       </label>
 
       <div className="ss-reg-captcha-bar">
         <div className="ss-reg-math-pill" aria-live="polite">
-          {loading || !question ? '...' : `${question} =`}
+          {loading || !question ? 'Loading...' : `What is ${question} ?`}
         </div>
 
         <input
@@ -105,8 +105,8 @@ export function SimpleMathCaptcha({
           pattern="[0-9]*"
           required
           disabled={disabled || loading || !question}
-          placeholder="Total"
-          aria-label="Captcha math answer"
+          placeholder="Enter answer"
+          aria-label="Quick security check answer"
           className="ss-home-input ss-reg-math-input"
           value={answer}
           onChange={(e) => handleAnswerChange(e.target.value)}
@@ -117,8 +117,8 @@ export function SimpleMathCaptcha({
           onClick={loadChallenge}
           disabled={loading || disabled}
           className="ss-reg-refresh-btn"
-          title="New numbers"
-          aria-label="Refresh captcha numbers"
+          title="Get a new question"
+          aria-label="Get a new security check question"
         >
           <svg
             width="16"

@@ -66,7 +66,7 @@ export function RegistrationFormFields({
     }
 
     if (!captchaState.token || !captchaState.answer.trim()) {
-      setError('Please enter the captcha answer.');
+      setError('Please complete the quick security check.');
       return;
     }
 
