@@ -530,3 +530,93 @@ export async function lockAndSaveAssignments(
     throw err;
   }
 }
+
+
+export async function setRegistrationOpenState(
+  registrationOpen: boolean
+): Promise<EventSettingsRecord> {
+  await ensureDatabaseReady();
+  const sql = getSql();
+  const rows = await sql`
+    UPDATE event_settings
+    SET
+      registration_open = ${registrationOpen},
+      updated_at = NOW()
+    WHERE key = 'current'
+    RETURNING *
+  `;
+  return mapSettingsRow(rows[0] as Record<string, unknown>);
+}
+
+export async function adminUpdateParticipant(
+  id: string,
+  input: {
+    name: string;
+    city: string;
+    state: string;
+    department: string;
+    deliveryAddress: string;
+    wishlist: string;
+  }
+): Promise<UserRecord | null> {
+  await ensureDatabaseReady();
+  const sql = getSql();
+  const rows = await sql`
+    UPDATE users
+    SET
+      name = ${input.name},
+      city = ${input.city},
+      state = ${input.state},
+      department = ${input.department},
+      delivery_address = ${input.deliveryAddress},
+      wishlist = ${input.wishlist},
+      updated_at = NOW()
+    WHERE id = ${id} AND email <> 'admin'
+    RETURNING *
+  `;
+  return rows[0] ? mapUserRow(rows[0] as Record<string, unknown>) : null;
+}
+
+export async function adminResetParticipantPassword(
+  id: string,
+  passwordHash: string
+): Promise<boolean> {
+  await ensureDatabaseReady();
+  const sql = getSql();
+  const rows = await sql`
+    UPDATE users
+    SET password_hash = ${passwordHash}, updated_at = NOW()
+    WHERE id = ${id} AND email <> 'admin'
+    RETURNING id
+  `;
+  return rows.length > 0;
+}
+
+export async function adminDeleteParticipant(id: string): Promise<boolean> {
+  await ensureDatabaseReady();
+  const sql = getSql();
+  const rows = await sql`
+    DELETE FROM users
+    WHERE id = ${id} AND email <> 'admin'
+    RETURNING id
+  `;
+  return rows.length > 0;
+}
+
+export async function unlockAndResetDraw(): Promise<void> {
+  await ensureDatabaseReady();
+  const sql = getSql();
+  await sql.transaction([
+    sql`DELETE FROM assignments`,
+    sql`
+      UPDATE users
+      SET has_revealed_friend = FALSE, revealed_at = NULL, updated_at = NOW()
+      WHERE email <> 'admin'
+    `,
+    sql`
+      UPDATE event_settings
+      SET draw_generated = FALSE, draw_generated_at = NULL, updated_at = NOW()
+      WHERE key = 'current'
+    `
+  ]);
+}

@@ -2,12 +2,18 @@ import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { getSessionUser, hashPassword } from '@/lib/auth';
 import {
+  adminDeleteParticipant,
+  adminResetParticipantPassword,
+  adminUpdateParticipant,
   createUser,
   findUserByEmail,
   getOrCreateSettings,
   listParticipantUsers,
   lockAndSaveAssignments,
-  updateEventSettings
+  setRegistrationOpenState,
+  unlockAndResetDraw,
+  updateEventSettings,
+  type UserRecord
 } from '@/lib/models';
 import { eventSettingsSchema, sanitizeInput } from '@/lib/validation';
 
@@ -18,6 +24,44 @@ function cryptoShuffle<T>(arr: readonly T[]): T[] {
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
+}
+
+/**
+ * Samples multiple cryptographically random Hamiltonian cycles and selects
+ * the cycle with the highest cross-city / cross-state diversity while
+ * strictly guaranteeing a 1-to-1 bijection, 0 self-matches, and 0 duplicates.
+ */
+function buildOptimalCrossCityCycle(
+  users: readonly UserRecord[]
+): Array<{ giverId: string; receiverId: string }> {
+  let bestOrder = cryptoShuffle(users);
+  let bestScore = -1;
+  const attempts = Math.min(24, Math.max(6, users.length * 2));
+
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    const candidate = attempt === 0 ? bestOrder : cryptoShuffle(users);
+    let score = 0;
+    for (let i = 0; i < candidate.length; i++) {
+      const giver = candidate[i];
+      const receiver = candidate[(i + 1) % candidate.length];
+      const gCity = giver.city.trim().toLowerCase();
+      const rCity = receiver.city.trim().toLowerCase();
+      const gState = giver.state.trim().toLowerCase();
+      const rState = receiver.state.trim().toLowerCase();
+
+      if (gCity && rCity && gCity !== rCity) score += 2;
+      if (gState && rState && gState !== rState) score += 1;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestOrder = candidate;
+    }
+  }
+
+  return bestOrder.map((u, idx) => ({
+    giverId: u.id,
+    receiverId: bestOrder[(idx + 1) % bestOrder.length].id
+  }));
 }
 
 const SAMPLE_COLLEAGUES = [
@@ -85,6 +129,11 @@ export async function GET() {
   ]);
 
   const revealedCount = users.filter((u) => u.hasRevealedFriend).length;
+  const wishlistCount = users.filter((u) => Boolean(u.wishlist.trim())).length;
+  const photoCount = users.filter((u) => Boolean(u.photoUrl.trim())).length;
+  const citiesCount = new Set(
+    users.map((u) => u.city.trim().toLowerCase()).filter(Boolean)
+  ).size;
   const statesCount = new Set(
     users.map((u) => u.state.trim().toLowerCase()).filter(Boolean)
   ).size;
@@ -93,6 +142,10 @@ export async function GET() {
     stats: {
       totalFaculty: users.length,
       revealedCount,
+      pendingRevealCount: Math.max(0, users.length - revealedCount),
+      wishlistCount,
+      photoCount,
+      citiesCount,
       statesCount
     },
     settings: {
@@ -110,9 +163,13 @@ export async function GET() {
       city: u.city,
       state: u.state,
       department: u.department,
+      deliveryAddress: u.deliveryAddress,
+      wishlist: u.wishlist,
       hasPhoto: Boolean(u.photoUrl),
-      hasWishlist: Boolean(u.wishlist),
+      hasWishlist: Boolean(u.wishlist.trim()),
       hasRevealedFriend: u.hasRevealedFriend,
+      revealedAt: u.revealedAt,
+      lastLoginAt: u.lastLoginAt,
       createdAt: u.createdAt
     }))
   });
@@ -144,7 +201,186 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: 'Custom welcome message and event settings saved!'
+      message: 'Welcome message and event configuration saved.'
+    });
+  }
+
+  if (action === 'toggle_registration') {
+    const nextOpen =
+      typeof raw.registrationOpen === 'boolean'
+        ? raw.registrationOpen
+        : !settings.registrationOpen;
+    await setRegistrationOpenState(nextOpen);
+    return NextResponse.json({
+      success: true,
+      message: nextOpen
+        ? 'Public participant registration is now OPEN.'
+        : 'Public participant registration is now PAUSED.'
+    });
+  }
+
+  if (action === 'create_participant') {
+    if (settings.drawGenerated) {
+      return NextResponse.json(
+        {
+          error:
+            'Cannot add new participants while the draw is locked. Unlock/reset the draw first if needed.'
+        },
+        { status: 409 }
+      );
+    }
+
+    const name = String(raw.name || '').trim();
+    const email = String(raw.email || '')
+      .trim()
+      .toLowerCase();
+    const password = String(raw.password || 'SecretSanta@2026');
+    const city = String(raw.city || '').trim();
+    const state = String(raw.state || '').trim();
+    const department = String(raw.department || '').trim();
+    const deliveryAddress =
+      String(raw.deliveryAddress || '').trim() ||
+      [city, state].filter(Boolean).join(', ') ||
+      'Address to be updated in My Profile';
+    const wishlist = String(raw.wishlist || '').trim();
+
+    if (name.length < 2) {
+      return NextResponse.json(
+        { error: 'Participant name must be at least 2 characters.' },
+        { status: 400 }
+      );
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email === 'admin') {
+      return NextResponse.json(
+        { error: 'Please provide a valid participant email address.' },
+        { status: 400 }
+      );
+    }
+    if (password.length < 6) {
+      return NextResponse.json(
+        { error: 'Temporary password must be at least 6 characters.' },
+        { status: 400 }
+      );
+    }
+
+    const exists = await findUserByEmail(email);
+    if (exists) {
+      return NextResponse.json(
+        { error: 'A participant with this email address already exists.' },
+        { status: 409 }
+      );
+    }
+
+    const passwordHash = await hashPassword(password);
+    await createUser({
+      name,
+      email,
+      passwordHash,
+      city,
+      state,
+      department,
+      deliveryAddress,
+      wishlist,
+      role: 'participant'
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: `Added ${name} (${email}) to the participant roster.`
+    });
+  }
+
+  if (action === 'update_participant') {
+    const id = String(raw.id || '').trim();
+    const name = String(raw.name || '').trim();
+    const city = String(raw.city || '').trim();
+    const state = String(raw.state || '').trim();
+    const department = String(raw.department || '').trim();
+    const deliveryAddress = String(raw.deliveryAddress || '').trim();
+    const wishlist = String(raw.wishlist || '').trim();
+
+    if (!id || name.length < 2 || deliveryAddress.length < 5) {
+      return NextResponse.json(
+        {
+          error:
+            'Participant name and complete delivery address are required.'
+        },
+        { status: 400 }
+      );
+    }
+
+    const updated = await adminUpdateParticipant(id, {
+      name,
+      city,
+      state,
+      department,
+      deliveryAddress,
+      wishlist
+    });
+
+    if (!updated) {
+      return NextResponse.json(
+        { error: 'Participant record not found.' },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      message: `Updated profile details for ${updated.name}.`
+    });
+  }
+
+  if (action === 'reset_participant_password') {
+    const id = String(raw.id || '').trim();
+    const newPassword = String(raw.newPassword || '').trim();
+    if (!id || newPassword.length < 6) {
+      return NextResponse.json(
+        { error: 'New password must be at least 6 characters.' },
+        { status: 400 }
+      );
+    }
+    const passwordHash = await hashPassword(newPassword);
+    const ok = await adminResetParticipantPassword(id, passwordHash);
+    if (!ok) {
+      return NextResponse.json(
+        { error: 'Participant record not found.' },
+        { status: 404 }
+      );
+    }
+    return NextResponse.json({
+      success: true,
+      message: 'Participant password has been reset.'
+    });
+  }
+
+  if (action === 'delete_participant') {
+    if (settings.drawGenerated) {
+      return NextResponse.json(
+        {
+          error:
+            'Cannot remove participants while the Secret Santa draw is locked.'
+        },
+        { status: 409 }
+      );
+    }
+    const id = String(raw.id || '').trim();
+    if (!id) {
+      return NextResponse.json(
+        { error: 'Participant ID is required.' },
+        { status: 400 }
+      );
+    }
+    const deleted = await adminDeleteParticipant(id);
+    if (!deleted) {
+      return NextResponse.json(
+        { error: 'Participant record not found.' },
+        { status: 404 }
+      );
+    }
+    return NextResponse.json({
+      success: true,
+      message: 'Participant removed from the roster.'
     });
   }
 
@@ -172,8 +408,8 @@ export async function POST(req: Request) {
       success: true,
       message:
         added > 0
-          ? `Added ${added} sample faculty profiles for testing!`
-          : 'Sample faculty profiles are already loaded.'
+          ? `Added ${added} sample colleague profiles (Password: Welcome@2026).`
+          : 'All 5 sample colleague profiles are already in the roster.'
     });
   }
 
@@ -320,13 +556,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // Single Hamiltonian cycle guarantees 1-to-1 bijection with 0 self-matches and 0 duplicates
-    const shuffled = cryptoShuffle(users);
-    const pairs = shuffled.map((u, idx) => ({
-      giverId: u.id,
-      receiverId: shuffled[(idx + 1) % shuffled.length].id
-    }));
-
+    const pairs = buildOptimalCrossCityCycle(users);
     const locked = await lockAndSaveAssignments(pairs);
     if (!locked) {
       return NextResponse.json(
@@ -337,7 +567,23 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: `Secret Santa draw generated and locked for ${pairs.length} faculty members!`
+      message: `Confidential 1-to-1 Secret Santa draw generated and locked for ${pairs.length} participants.`
+    });
+  }
+
+  if (action === 'reset_draw') {
+    const confirmCode = String(raw.confirmCode || '').trim();
+    if (confirmCode !== 'RESET') {
+      return NextResponse.json(
+        { error: 'Type RESET in uppercase to confirm unlocking the draw.' },
+        { status: 400 }
+      );
+    }
+    await unlockAndResetDraw();
+    return NextResponse.json({
+      success: true,
+      message:
+        'Draw unlocked and previous pairings cleared. Roster is open for edits.'
     });
   }
 
