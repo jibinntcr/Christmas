@@ -187,41 +187,53 @@ export function SecretSantaGiftLogo() {
 
 function InvitationSideCard() {
   return (
-    <aside className="card side">
-      <div className="side-icon">🎁</div>
-      <h2>One friend. One surprise.</h2>
-      <p>
-        Different cities, wonderful people, and one confidential festive gift
-        exchange.
-      </p>
-      <div className="side-note">
-        <span className="symbol">🌏</span>
-        <div>
-          <strong>Across India</strong>
-          <p>
-            Discover a colleague from another city and brighten their festive
-            season with a thoughtful gift.
-          </p>
-        </div>
+    <aside className="ss-home-journey-card">
+      <div className="ss-home-journey-media">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/about/step-2-discover.jpg"
+          alt="Burgundy wax-sealed envelope beside a ribbon-wrapped festive gift"
+          loading="lazy"
+        />
+        <span className="ss-home-journey-badge">Confidential Gift Exchange</span>
       </div>
-      <div className="side-note">
-        <span className="symbol">🔒</span>
-        <div>
-          <strong>Private &amp; Reliable</strong>
-          <p>
-            Only your assigned friend is ever revealed to your account across any
-            device.
-          </p>
-        </div>
-      </div>
-      <div className="side-note">
-        <span className="symbol">✨</span>
-        <div>
-          <strong>1-Minute Minimal Signup</strong>
-          <p>
-            Enter just your essentials now—upload a photo and extra gift hints
-            anytime from your dashboard.
-          </p>
+      <div className="ss-home-journey-body">
+        <h3>One Secret Friend. One Thoughtful Surprise.</h3>
+        <p className="ss-home-journey-lead">
+          Different cities, wonderful people, and one warm festive gift exchange.
+        </p>
+
+        <div className="ss-home-journey-steps">
+          <div className="ss-home-j-step">
+            <span className="ss-home-j-num">01</span>
+            <div>
+              <strong>Across India</strong>
+              <p>
+                Connect with a colleague from another city and brighten their
+                season with a thoughtful surprise.
+              </p>
+            </div>
+          </div>
+          <div className="ss-home-j-step">
+            <span className="ss-home-j-num">02</span>
+            <div>
+              <strong>Private &amp; Reliable</strong>
+              <p>
+                Your delivery address and gift hints are visible exclusively to
+                your assigned Secret Santa.
+              </p>
+            </div>
+          </div>
+          <div className="ss-home-j-step">
+            <span className="ss-home-j-num">03</span>
+            <div>
+              <strong>1-Minute Minimal Signup</strong>
+              <p>
+                Share your essentials first—upload a photo and extra preferences
+                anytime in My Profile.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </aside>
@@ -648,58 +660,121 @@ export function ChristmasConnectApp({
             PUBLIC VIEW: HOME / REGISTRATION / MEMBER LOGIN
            ================================================================ */}
         {!user && publicPage === 'home' ? (
-          <>
-            <section className="hero">
-              <div className="hero-content">
-                <div className="eyebrow">✦ FESTIVE GIFT EXCHANGE</div>
-                <h1>Secret Santa 2026</h1>
-                <p>
-                  Different Cities. Wonderful People. One Festive Surprise.
-                  Celebrate friendship, spread happiness and discover your Secret
-                  Santa friend.
-                </p>
-                <div className="hero-meta">
-                  <span>🎄 Confidential 1-to-1 Match</span>
-                  <span>·</span>
-                  <button
-                    type="button"
-                    onClick={() => setPublicPage('about')}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      padding: 0,
-                      color: '#f2cf7c',
-                      fontWeight: 700,
-                      textDecoration: 'underline'
-                    }}
-                  >
-                    Read about our tradition →
-                  </button>
-                </div>
-              </div>
+          <div className="ss-home-wrapper">
+            {/* 1. LUXURY EDITORIAL HOME HERO (MATCHING ABOUT PAGE) */}
+            <section className="ss-home-hero">
+              <div className="ss-home-hero-glow" aria-hidden="true" />
+              <span className="ss-home-sparkle sp-1" aria-hidden="true">
+                ✦
+              </span>
+              <span className="ss-home-sparkle sp-2" aria-hidden="true">
+                ✧
+              </span>
 
-              <div className="hero-art" aria-hidden="true">
-                <div className="spark a">✦</div>
-                <div className="spark b">✶</div>
-                <div className="snow one">❄</div>
-                <div className="present p1">
-                  <div className="bow">⋈</div>
-                  <div className="band"></div>
+              <div className="ss-home-hero-grid">
+                <div className="ss-home-hero-copy">
+                  <div className="ss-home-eyebrow-row">
+                    <span className="ss-home-gold-rule" aria-hidden="true" />
+                    <span className="ss-home-eyebrow">
+                      FESTIVE GIFT EXCHANGE · ACROSS INDIA
+                    </span>
+                  </div>
+
+                  <h1>Secret Santa 2026</h1>
+                  <p className="ss-home-subtitle">
+                    Different Cities. Wonderful People. One Festive Surprise.
+                  </p>
+                  <p className="ss-home-desc">
+                    Celebrate friendship, spread happiness and discover your
+                    Secret Santa friend. Register in under a minute, enjoy an
+                    optional festive activity and unwrap a confidential
+                    one-to-one gift match.
+                  </p>
+
+                  <div className="ss-home-hero-actions">
+                    <button
+                      type="button"
+                      className="ss-home-btn-gold"
+                      onClick={() => {
+                        setAuthTab('register');
+                        setAuthError(null);
+                        document
+                          .getElementById('celebration-auth-card')
+                          ?.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                          });
+                        setTimeout(() => {
+                          document.getElementById('reg-name')?.focus();
+                        }, 320);
+                      }}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/header/gold-gift-3d.webp"
+                        alt=""
+                        aria-hidden="true"
+                        className="ss-home-btn-icon"
+                      />
+                      <span>Join the Celebration</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="ss-home-btn-glass"
+                      onClick={() => {
+                        setPublicPage('about');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                    >
+                      Explore Our Story →
+                    </button>
+                  </div>
+
+                  <div className="ss-home-trust-pills">
+                    <span>✦ 1-Minute Minimal Signup</span>
+                    <span>✦ Confidential 1-to-1 Match</span>
+                    <span>✦ Optional Festive Mini-Games</span>
+                  </div>
                 </div>
-                <div className="present p2">
-                  <div className="bow">⋈</div>
-                  <div className="band"></div>
-                </div>
-                <div className="present p3">
-                  <div className="bow">⋈</div>
-                  <div className="band"></div>
+
+                <div className="ss-home-hero-visual">
+                  <div className="ss-home-hero-frame">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/about/gift-wrapped.jpg"
+                      alt="Beautifully wrapped presents in deep forest green, burgundy, and warm ivory with champagne gold bows"
+                      loading="eager"
+                    />
+                    <div className="ss-home-hero-caption">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/header/emerald-gift-3d.webp"
+                        alt=""
+                        aria-hidden="true"
+                        className="ss-home-caption-gift"
+                      />
+                      <div>
+                        <strong>
+                          {settings.registrationOpen
+                            ? 'Registration Open for 2026'
+                            : 'Celebration Roster Locked'}
+                        </strong>
+                        <span>
+                          One Secret Friend · One Thoughtful Gift · Countless
+                          Smiles
+                        </span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </section>
 
-            <div className="grid">
-              <section id="celebration-auth-card" className="card">
-                <div className="auth-tabs" role="tablist">
+            {/* 2. REGISTRATION / MEMBER LOGIN & CELEBRATION JOURNEY */}
+            <div className="ss-home-workspace">
+              <section id="celebration-auth-card" className="ss-home-auth-card">
+                <div className="ss-home-auth-tabs" role="tablist">
                   <button
                     type="button"
                     role="tab"
@@ -708,8 +783,8 @@ export function ChristmasConnectApp({
                       setAuthTab('register');
                       setAuthError(null);
                     }}
-                    className={`auth-tab ${
-                      authTab === 'register' ? 'active' : ''
+                    className={`ss-home-auth-tab ${
+                      authTab === 'register' ? 'is-active' : ''
                     }`}
                   >
                     Quick Registration
@@ -723,7 +798,9 @@ export function ChristmasConnectApp({
                       setLoginForm({ email: '', password: '' });
                       setAuthError(null);
                     }}
-                    className={`auth-tab ${authTab === 'login' ? 'active' : ''}`}
+                    className={`ss-home-auth-tab ${
+                      authTab === 'login' ? 'is-active' : ''
+                    }`}
                   >
                     Member Login
                   </button>
@@ -737,22 +814,22 @@ export function ChristmasConnectApp({
 
                 {authTab === 'register' ? (
                   <form onSubmit={handleRegister} className="form-stack">
-                    <div>
-                      <span className="small-title">Get Started</span>
+                    <div className="ss-home-form-head">
+                      <span className="ss-home-kicker">GET STARTED</span>
                       <h2>Join Secret Santa 2026</h2>
-                      <p style={{ marginBottom: 4 }}>
+                      <p>
                         Minimal 1-minute signup — add your photograph and extra
-                        profile details anytime after signing in.
+                        profile hints anytime after signing in.
                       </p>
                     </div>
 
-                    <div className="field-card">
+                    <div className="ss-home-field">
                       <label htmlFor="reg-name">
                         NAME <span className="req">*</span>
                       </label>
                       <input
                         id="reg-name"
-                        className="field-input"
+                        className="ss-home-input"
                         type="text"
                         required
                         placeholder="Your full name"
@@ -764,13 +841,13 @@ export function ChristmasConnectApp({
                     </div>
 
                     <div className="form-two-col">
-                      <div className="field-card">
+                      <div className="ss-home-field">
                         <label htmlFor="reg-email">
                           OFFICIAL MAIL ID <span className="req">*</span>
                         </label>
                         <input
                           id="reg-email"
-                          className="field-input"
+                          className="ss-home-input"
                           type="email"
                           required
                           placeholder="your.name@example.org"
@@ -781,13 +858,13 @@ export function ChristmasConnectApp({
                         />
                       </div>
 
-                      <div className="field-card">
+                      <div className="ss-home-field">
                         <label htmlFor="reg-pass">
                           PASSWORD <span className="req">*</span>
                         </label>
                         <input
                           id="reg-pass"
-                          className="field-input"
+                          className="ss-home-input"
                           type="password"
                           required
                           minLength={6}
@@ -800,13 +877,13 @@ export function ChristmasConnectApp({
                       </div>
                     </div>
 
-                    <div className="field-card">
+                    <div className="ss-home-field">
                       <label htmlFor="reg-address">
                         DELIVERY Address (For GIFT) <span className="req">*</span>
                       </label>
                       <textarea
                         id="reg-address"
-                        className="field-input"
+                        className="ss-home-input"
                         rows={2}
                         required
                         placeholder="Complete postal address with city, state & PIN code"
@@ -820,7 +897,7 @@ export function ChristmasConnectApp({
                       />
                     </div>
 
-                    <div className="field-card">
+                    <div className="ss-home-field">
                       <label htmlFor="reg-wishlist">
                         Wishlist within budget (optional — favorite colors,
                         authors, shirt size, etc.)
@@ -828,7 +905,7 @@ export function ChristmasConnectApp({
                       </label>
                       <textarea
                         id="reg-wishlist"
-                        className="field-input"
+                        className="ss-home-input"
                         rows={2}
                         placeholder="Optional gift ideas, favorite colors, authors, shirt size..."
                         value={regForm.wishlist}
@@ -841,7 +918,7 @@ export function ChristmasConnectApp({
                     <button
                       type="submit"
                       disabled={authBusy}
-                      className="primary full"
+                      className="ss-home-submit-btn"
                     >
                       {authBusy
                         ? 'Creating Account...'
@@ -850,22 +927,22 @@ export function ChristmasConnectApp({
                   </form>
                 ) : (
                   <form onSubmit={handleLogin} className="form-stack">
-                    <div>
-                      <span className="small-title">Welcome Back</span>
+                    <div className="ss-home-form-head">
+                      <span className="ss-home-kicker">WELCOME BACK</span>
                       <h2>Sign In to Your Account</h2>
-                      <p style={{ marginBottom: 4 }}>
-                        Access your dashboard, update your gift profile, or reveal
-                        your Secret Santa match.
+                      <p>
+                        Access your dashboard, update your gift profile, or
+                        unwrap your Secret Santa match.
                       </p>
                     </div>
 
-                    <div className="field-card">
+                    <div className="ss-home-field">
                       <label htmlFor="login-email">
                         MAIL ID <span className="req">*</span>
                       </label>
                       <input
                         id="login-email"
-                        className="field-input"
+                        className="ss-home-input"
                         type="email"
                         required
                         placeholder="your.name@example.org"
@@ -876,19 +953,22 @@ export function ChristmasConnectApp({
                       />
                     </div>
 
-                    <div className="field-card">
+                    <div className="ss-home-field">
                       <label htmlFor="login-pass">
                         PASSWORD <span className="req">*</span>
                       </label>
                       <input
                         id="login-pass"
-                        className="field-input"
+                        className="ss-home-input"
                         type="password"
                         required
                         placeholder="Your password"
                         value={loginForm.password}
                         onChange={(e) =>
-                          setLoginForm({ ...loginForm, password: e.target.value })
+                          setLoginForm({
+                            ...loginForm,
+                            password: e.target.value
+                          })
                         }
                       />
                     </div>
@@ -896,7 +976,7 @@ export function ChristmasConnectApp({
                     <button
                       type="submit"
                       disabled={authBusy}
-                      className="primary full"
+                      className="ss-home-submit-btn"
                     >
                       {authBusy ? 'Signing In...' : 'Sign In'}
                     </button>
@@ -904,9 +984,94 @@ export function ChristmasConnectApp({
                 )}
               </section>
 
-              <InvitationSideCard />
+              <div className="ss-home-side-stack">
+                <InvitationSideCard />
+
+                <div className="ss-home-story-callout">
+                  <div>
+                    <span className="ss-home-callout-kicker">
+                      OUR FESTIVE TRADITION
+                    </span>
+                    <strong>Discover the story &amp; gift inspiration</strong>
+                    <p>
+                      Explore gift ideas, how the celebration works, and meet
+                      the organiser behind our tradition.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPublicPage('about');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="ss-home-callout-link"
+                  >
+                    Visit About Page →
+                  </button>
+                </div>
+              </div>
             </div>
-          </>
+
+            {/* 3. EDITORIAL VISUAL HIGHLIGHTS STRIP */}
+            <section
+              className="ss-home-highlights"
+              aria-label="Celebration highlights"
+            >
+              <article className="ss-home-highlight-card">
+                <div className="ss-home-highlight-photo">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/about/step-1-join.jpg"
+                    alt="Festive invitation card beside a forest green gift box"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="ss-home-highlight-body">
+                  <h3>Effortless &amp; Inclusive</h3>
+                  <p>
+                    Designed for colleagues across cities—register in moments
+                    and personalise your gift hints at your own pace.
+                  </p>
+                </div>
+              </article>
+
+              <article className="ss-home-highlight-card">
+                <div className="ss-home-highlight-photo">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/about/gift-hampers.jpg"
+                    alt="Woven festive gift hamper tied with burgundy and champagne gold ribbon"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="ss-home-highlight-body">
+                  <h3>Thoughtful Gift Inspiration</h3>
+                  <p>
+                    From books, mugs and desk greenery to artisanal treats, it
+                    is the thought behind the gesture that makes it memorable.
+                  </p>
+                </div>
+              </article>
+
+              <article className="ss-home-highlight-card">
+                <div className="ss-home-highlight-photo">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/about/step-4-surprise.jpg"
+                    alt="Wrapped emerald and burgundy presents under warm golden lights"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="ss-home-highlight-body">
+                  <h3>Memorable Gift Reveal</h3>
+                  <p>
+                    Enjoy light-hearted festive activities or skip straight to
+                    the cinematic reveal and keepsake greeting card studio.
+                  </p>
+                </div>
+              </article>
+            </section>
+          </div>
         ) : null}
 
         {/* ================================================================
